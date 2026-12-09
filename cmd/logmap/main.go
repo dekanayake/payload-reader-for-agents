@@ -18,6 +18,7 @@ import (
 )
 
 const usage = `usage:
+  logmap index -log FILE -db FILE -format jsonl [-json-sim 0.8]     JSON lines: group by kind fields + field paths
   logmap index -log FILE -db FILE [-regex-config config/regex.json] [-depth 4] [-sim 0.8] [-max-children 100]
   logmap fix-regex -db FILE [-regex-config config/regex.json] [-fix-model claude-opus-5-5] [-id N] [-max 20]
   logmap tool  -db FILE NAME ['{"json":"args"}']      run one tool and print its output
@@ -30,8 +31,8 @@ const usage = `usage:
   logmap db-reset   -db FILE -yes                      delete the index (log + regex config untouched)
   logmap check-regex -db FILE                          test every line against its template's regex
   logmap mcp   -db FILE                                MCP server on stdio
-  logmap bench-agent    -db FILE -model M -out DIR
-  logmap bench-baseline -log FILE -model M -out DIR [-chunk-bytes 160000] [-parallel 8] [-max-chunks 0]
+  logmap bench-agent    -db FILE -model M -out DIR [-task FILE]
+  logmap bench-baseline -log FILE -model M -out DIR [-chunk-bytes 160000] [-parallel 8] [-max-chunks 0] [-task FILE]
 `
 
 func main() {
@@ -45,6 +46,9 @@ func main() {
 	depth := fs.Int("depth", 4, "drain tree depth")
 	sim := fs.Float64("sim", 0.8, "drain similarity threshold")
 	maxChildren := fs.Int("max-children", 100, "drain max children per node")
+	taskFile := fs.String("task", "", "bench: file with the question to ask (default: find problems in a log)")
+	format := fs.String("format", "lines", "index: lines (text logs) or jsonl (one JSON object per line)")
+	jsonSim := fs.Float64("json-sim", 0.8, "jsonl: field-set overlap (Jaccard) needed to join a shape")
 	regexCfg := fs.String("regex-config", "config/regex.json", "template regex config (JSON)")
 	from := fs.String("from", "", "db-restore: backup .db file")
 	fromCfg := fs.String("from-config", "", "db-restore: backup regex .json file (optional)")
@@ -62,6 +66,15 @@ func main() {
 	parallel := fs.Int("parallel", 8, "baseline parallel CLI runs")
 	maxChunks := fs.Int("max-chunks", 0, "baseline: only the first N chunks (0 = all)")
 	fs.Parse(os.Args[2:])
+	taskText := ""
+	if *taskFile != "" {
+		b, rerr := os.ReadFile(*taskFile)
+		if rerr != nil {
+			fmt.Fprintln(os.Stderr, "error:", rerr)
+			os.Exit(1)
+		}
+		taskText = string(b)
+	}
 	if *out == "" {
 		switch os.Args[1] {
 		case "db-backup":
@@ -76,6 +89,13 @@ func main() {
 	switch os.Args[1] {
 	case "index":
 		var st index.Stats
+		if *format == "jsonl" {
+			st, err = index.BuildJSON(abs(*logPath), abs(*dbPath), *jsonSim)
+			if err == nil {
+				fmt.Printf("indexed %d bytes, %d JSON records -> %d shapes in %s\n", st.Bytes, st.Records, st.Templates, st.Elapsed.Round(1e6))
+			}
+			break
+		}
 		st, err = index.Build(abs(*logPath), abs(*dbPath), index.Options{Depth: *depth, SimTh: *sim, MaxChildren: *maxChildren, RegexConfig: abs(*regexCfg)})
 		if err == nil {
 			fmt.Printf("indexed %d bytes, %d lines, %d records -> %d templates in %s\n", st.Bytes, st.Lines, st.Records, st.Templates, st.Elapsed.Round(1e6))
@@ -162,12 +182,12 @@ func main() {
 	case "bench-agent":
 		exe, _ := os.Executable()
 		var s bench.Summary
-		if s, err = bench.Agent(exe, abs(*dbPath), *model, abs(*out)); err == nil {
+		if s, err = bench.Agent(exe, abs(*dbPath), *model, abs(*out), taskText); err == nil {
 			fmt.Printf("%s: total input %d tokens, output %d, cost $%.4f -> %s/report.md\n", s.Approach, s.Usage.TotalInput(), s.Usage.Output, s.Usage.CostUSD, *out)
 		}
 	case "bench-baseline":
 		var s bench.Summary
-		if s, err = bench.Baseline(abs(*logPath), *model, abs(*out), *chunkBytes, *parallel, *maxChunks); err == nil {
+		if s, err = bench.Baseline(abs(*logPath), *model, abs(*out), *chunkBytes, *parallel, *maxChunks, taskText); err == nil {
 			fmt.Printf("%s: total input %d tokens, output %d, cost $%.4f -> %s/report.md\n", s.Approach, s.Usage.TotalInput(), s.Usage.Output, s.Usage.CostUSD, *out)
 		}
 	default:

@@ -1,0 +1,8 @@
+This file is one hour of GitHub public events (JSON, one event per line). Answer with exact numbers:
+1. Every event type and its exact count.
+2. The 5 repositories with the most events (repo name and count).
+3. The 3 most active users (actor login and count).
+4. Pull request events: count per action, and how many closed pull requests were merged.
+5. Anything unusual: rare event types, and records whose structure differs from other records of the
+   same type (say what differs and how many records).
+Be concise: at most 500 words.

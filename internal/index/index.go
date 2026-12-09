@@ -43,6 +43,7 @@ CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE templates(id INTEGER PRIMARY KEY, template TEXT, count INTEGER,
   first_ts INTEGER, last_ts INTEGER, first_rec INTEGER, last_rec INTEGER,
   score REAL, why TEXT, regex TEXT, slots TEXT, regex_match REAL, regex_source TEXT);
+CREATE TABLE json_fields(template_id INTEGER, path TEXT, type TEXT, present INTEGER, example TEXT);
 CREATE TABLE regex_misses(template_id INTEGER, line TEXT);
 CREATE TABLE records(rec INTEGER PRIMARY KEY, cluster INTEGER, offset INTEGER, len INTEGER, ts INTEGER);
 `
@@ -176,55 +177,18 @@ func Build(logPath, dbPath string, o Options) (Stats, error) {
 		minTS = 0
 	}
 
-	if _, err := db.Exec("CREATE INDEX rec_cluster ON records(cluster, rec); CREATE INDEX rec_ts ON records(ts)"); err != nil {
-		return st, err
-	}
-
-	// burstiness: peak bucket vs. uniform rate
-	span := maxTS - minTS
-	bucket := max(int64(60), span/200)
-	nBuckets := float64(span/bucket + 1)
-	peak := map[int]int{}
-	rows, err := db.Query(`SELECT cluster, MAX(n) FROM (SELECT cluster, (ts-?)/? b, COUNT(*) n FROM records GROUP BY cluster, b) GROUP BY cluster`, minTS, bucket)
-	if err != nil {
-		return st, err
-	}
-	for rows.Next() {
-		var id, n int
-		if err := rows.Scan(&id, &n); err != nil {
-			return st, err
-		}
-		peak[id] = n
-	}
-	rows.Close()
-
-	tx, err = db.Begin()
-	if err != nil {
-		return st, err
-	}
-	tins, err := tx.Prepare("INSERT INTO templates(id,template,count,first_ts,last_ts,first_rec,last_rec,score,why) VALUES(?,?,?,?,?,?,?,?,?)")
-	if err != nil {
-		return st, err
-	}
+	var tpls []Tmpl
 	for _, c := range d.Clusters {
 		s := stats[c.ID]
-		score, why := Score(c.Template(), s.count, recCount, peak[c.ID], nBuckets, s.firstTS, minTS, span)
-		if _, err := tins.Exec(c.ID, c.Template(), s.count, s.firstTS, s.lastTS, s.firstRec, s.lastRec, score, why); err != nil {
-			return st, err
-		}
+		tpls = append(tpls, Tmpl{ID: c.ID, Text: c.Template(), Count: s.count, FirstTS: s.firstTS, LastTS: s.lastTS, FirstRec: s.firstRec, LastRec: s.lastRec})
 	}
 	meta := map[string]string{
-		"log_path": logPath, "bytes": fmt.Sprint(offset), "lines": fmt.Sprint(st.Lines),
+		"log_path": logPath, "format": "lines", "bytes": fmt.Sprint(offset), "lines": fmt.Sprint(st.Lines),
 		"records": fmt.Sprint(recCount), "templates": fmt.Sprint(len(d.Clusters)),
 		"min_ts": fmt.Sprint(minTS), "max_ts": fmt.Sprint(maxTS),
 		"drain": fmt.Sprintf("depth=%d sim=%.2f maxChildren=%d", o.Depth, o.SimTh, o.MaxChildren),
 	}
-	for k, v := range meta {
-		if _, err := tx.Exec("INSERT INTO meta VALUES(?,?)", k, v); err != nil {
-			return st, err
-		}
-	}
-	if err := tx.Commit(); err != nil {
+	if err := finish(db, tpls, recCount, minTS, maxTS, meta); err != nil {
 		return st, err
 	}
 	if st.Regex, err = buildRegexes(db, f, 200, o.RegexConfig); err != nil {
@@ -232,6 +196,59 @@ func Build(logPath, dbPath string, o Options) (Stats, error) {
 	}
 	st.Records, st.Templates, st.Bytes, st.Elapsed = recCount, len(d.Clusters), offset, time.Since(start)
 	return st, nil
+}
+
+// Tmpl is one template's totals, written by finish.
+type Tmpl struct {
+	ID                int
+	Text              string
+	Count             int
+	FirstTS, LastTS   int64
+	FirstRec, LastRec int
+}
+
+// finish indexes the records table, scores templates (severity, rarity,
+// burstiness, novelty) and writes templates and meta.
+func finish(db *sql.DB, tpls []Tmpl, recCount int, minTS, maxTS int64, meta map[string]string) error {
+	if _, err := db.Exec("CREATE INDEX rec_cluster ON records(cluster, rec); CREATE INDEX rec_ts ON records(ts)"); err != nil {
+		return err
+	}
+	span := maxTS - minTS
+	bucket := max(int64(60), span/200)
+	nBuckets := float64(span/bucket + 1)
+	peak := map[int]int{}
+	rows, err := db.Query(`SELECT cluster, MAX(n) FROM (SELECT cluster, (ts-?)/? b, COUNT(*) n FROM records GROUP BY cluster, b) GROUP BY cluster`, minTS, bucket)
+	if err != nil {
+		return err
+	}
+	for rows.Next() {
+		var id, n int
+		if err := rows.Scan(&id, &n); err != nil {
+			return err
+		}
+		peak[id] = n
+	}
+	rows.Close()
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	tins, err := tx.Prepare("INSERT INTO templates(id,template,count,first_ts,last_ts,first_rec,last_rec,score,why) VALUES(?,?,?,?,?,?,?,?,?)")
+	if err != nil {
+		return err
+	}
+	for _, t := range tpls {
+		score, why := Score(t.Text, t.Count, recCount, peak[t.ID], nBuckets, t.FirstTS, minTS, span)
+		if _, err := tins.Exec(t.ID, t.Text, t.Count, t.FirstTS, t.LastTS, t.FirstRec, t.LastRec, score, why); err != nil {
+			return err
+		}
+	}
+	for k, v := range meta {
+		if _, err := tx.Exec("INSERT INTO meta VALUES(?,?)", k, v); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
 }
 
 // RegexStats summarises the regex step.

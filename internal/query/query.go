@@ -240,10 +240,11 @@ func (e *Engine) ListTemplates(in ListIn) (string, error) {
 // ------------------------------------------------------------- get_samples
 
 type SamplesIn struct {
-	ID   int    `json:"id" jsonschema:"template id (the number after T)"`
-	N    int    `json:"n,omitempty" jsonschema:"number of raw lines, default 3, max 50"`
-	From string `json:"from,omitempty" jsonschema:"start time, 'YYYY-MM-DD HH:MM:SS' UTC"`
-	To   string `json:"to,omitempty" jsonschema:"end time"`
+	ID     int      `json:"id" jsonschema:"template id (the number after T)"`
+	N      int      `json:"n,omitempty" jsonschema:"number of raw lines, default 3, max 50"`
+	From   string   `json:"from,omitempty" jsonschema:"start time, 'YYYY-MM-DD HH:MM:SS' UTC"`
+	To     string   `json:"to,omitempty" jsonschema:"end time"`
+	Fields []string `json:"fields,omitempty" jsonschema:"JSON indexes only: field paths to show (default: kind fields + shallow scalar fields)"`
 }
 
 func (e *Engine) Samples(in SamplesIn) (string, error) {
@@ -274,7 +275,11 @@ func (e *Engine) Samples(in SamplesIn) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		fmt.Fprintf(&b, "#%d %s\n", rec, clip(e.readRec(off, n), MaxLine))
+		if e.isJSON() {
+			fmt.Fprintf(&b, "#%d %s\n", rec, e.compactJSON(e.readFull(off, n), in.Fields))
+		} else {
+			fmt.Fprintf(&b, "#%d %s\n", rec, clip(e.readRec(off, n), MaxLine))
+		}
 	}
 	return capOut(b.String()), nil
 }
@@ -320,7 +325,11 @@ func (e *Engine) Context(in ContextIn) (string, error) {
 		if r == rec {
 			mark = ">"
 		}
-		fmt.Fprintf(&b, "%s#%d [T%d] %s\n", mark, r, c, clip(e.readRec(off, n), MaxLine))
+		line := clip(e.readRec(off, n), MaxLine)
+		if e.isJSON() {
+			line = clip(e.compactJSON(e.readFull(off, n), nil), MaxLine)
+		}
+		fmt.Fprintf(&b, "%s#%d [T%d] %s\n", mark, r, c, line)
 	}
 	return capOut(b.String()), nil
 }
@@ -334,6 +343,9 @@ type ParamsIn struct {
 }
 
 func (e *Engine) ParamValues(in ParamsIn) (string, error) {
+	if e.isJSON() {
+		return "", fmt.Errorf("param_values is for text logs; for JSON use schema and field_values")
+	}
 	if in.Top <= 0 {
 		in.Top = 8
 	}
@@ -613,6 +625,9 @@ func (e *Engine) loadRegex(id int) (tmpl, re, slots string, match float64, err e
 
 // TemplateRegex shows the generated regex, slot types and one parsed example.
 func (e *Engine) TemplateRegex(in RegexIn) (string, error) {
+	if e.isJSON() {
+		return "", fmt.Errorf("JSON indexes have no regexes; use schema, field_values, or extract with field paths")
+	}
 	tmpl, re, slots, match, err := e.loadRegex(in.ID)
 	if err != nil {
 		return "", err
@@ -658,6 +673,9 @@ type ExtractIn struct {
 // Extract applies the template's regex to its lines and returns the captured
 // values as a tab-separated table: structured fields instead of raw text.
 func (e *Engine) Extract(in ExtractIn) (string, error) {
+	if e.isJSON() {
+		return e.extractJSON(in)
+	}
 	_, re, _, _, err := e.loadRegex(in.ID)
 	if err != nil {
 		return "", err

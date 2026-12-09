@@ -14,6 +14,7 @@ On a real 25 MB supercomputer log with 19 known failure types, an agent using th
 
 - [Install](#install)
 - [Quick start](#quick-start)
+- [JSON files (JSON lines)](#json-files-json-lines)
 - [Use it from Claude Code](#use-it-from-claude-code)
 - [Commands](#commands)
 - [Agent tools](#agent-tools)
@@ -64,6 +65,31 @@ bin/logmap tool -db data/bgl_25mb.db grep           '{"pattern":"kernel panic","
 ```
 
 The index stores the absolute path of the log, so keep the log where it was when you indexed it.
+
+## JSON files (JSON lines)
+
+For files with one JSON object per line, index with `-format jsonl`. Words don't describe JSON well, so records are grouped by **shape** instead:
+
+- **Kind fields** are found automatically from the first 5,000 records. These are short string fields with 2–20 distinct values, no digits or spaces, at most 3 levels deep, and present in at least 1% of records. On GH Archive they were `type`, `payload.action`, `payload.ref_type`, `payload.issue.state`, `payload.pull_request.state` and `payload.pull_request.mergeable_state`.
+- **Field set:** each record is flattened to paths (`payload.commits[].author.name`; arrays use their first item). Records with the same kind values join a shape when their field sets overlap by at least `-json-sim` (Jaccard, default 0.8).
+- Each shape is described by its kind values and field count, plus how it differs from the main shape of the same kind. Example: `vs main T7: +payload.pull_request.head.repo -payload.pull_request.head.repo.archive_url …` shows schema drift directly in the map.
+- The timestamp comes from the first field named `created_at`, `timestamp`, `@timestamp`, `time`, `ts`, `date`, `datetime` or `event_time`.
+- Lines that aren't valid JSON go to one `(invalid JSON)` template.
+
+```bash
+scripts/get-gharchive.sh            # one hour of GitHub events (26 MB, 11,351 events) -> data/gharchive/gh_25mb.jsonl
+bin/logmap index -format jsonl -log data/gharchive/gh_25mb.jsonl -db data/gharchive/gh.db
+#  indexed 26129991 bytes, 11351 JSON records -> 49 shapes in 934ms
+
+bin/logmap tool -db data/gharchive/gh.db overview
+bin/logmap tool -db data/gharchive/gh.db field_values '{"path":"repo.name","top":5}'          # exact counts, all records
+bin/logmap tool -db data/gharchive/gh.db field_values '{"id":7,"path":"payload.pull_request.merged"}'
+bin/logmap tool -db data/gharchive/gh.db schema       '{"id":47,"prefix":"payload.pull_request.head"}'
+bin/logmap tool -db data/gharchive/gh.db get_samples  '{"id":29,"n":2,"fields":["repo.name","payload.size"]}'
+bin/logmap tool -db data/gharchive/gh.db extract      '{"id":29,"fields":["repo.name","payload.ref"],"n":5}'
+```
+
+JSON-only tools: **`schema`** (a shape's paths with type, % present and an example) and **`field_values`** (top values of one path, in one shape or across all records; exact up to 50,000 records, sampled beyond). `get_samples` and `get_context` show compact `path=value` pairs. `extract` takes field paths. Regexes (`template_regex`, `check-regex`, `fix-regex`) apply to text logs only.
 
 ## Use it from Claude Code
 
@@ -211,6 +237,12 @@ Both benchmarks call Claude through `claude -p` with no built-in tools, no setti
 scripts/get-bgl.sh
 bin/logmap index -log data/bgl_25mb.log -db data/bgl_25mb.db
 
+# JSON benchmark
+scripts/get-gharchive.sh
+bin/logmap index -format jsonl -log data/gharchive/gh_25mb.jsonl -db data/gharchive/gh.db
+bin/logmap bench-agent -db data/gharchive/gh.db -model claude-opus-5-5 -task tasks/gharchive.txt -out runs/gh-agent-opus
+scripts/grade_gh.py runs/gh-*/report.md
+
 # Agent with only the logmap tools
 bin/logmap bench-agent -db data/bgl_25mb.db -model claude-opus-5-5 -out runs/agent-opus
 
@@ -227,6 +259,8 @@ Each run writes `report.md` (answer and token table), `summary.json`, and for ag
 
 ## Results
 
+### Text logs: BGL
+
 Test log: a 25 MB slice of BGL (145,958 lines, 2005-09-29 to 2005-10-29) containing 19 labeled alert types, from 7,006 occurrences down to 1. Run on 2026-12-09. Token counts come from the Claude Code CLI; costs are list prices.
 
 | run | model | total input tokens | output | cost | alert types found |
@@ -237,7 +271,18 @@ Test log: a 25 MB slice of BGL (145,958 lines, 2005-09-29 to 2005-10-29) contain
 | agent v3 (full map in `overview`) | Opus 5.5 | 124,978 | 4,157 | $0.297 | **17/19** |
 | whole log, 164 chunks + merge | Haiku 5.5 | 16,567,170 | 232,046 | $4.79 | 6/19 |
 
-How to read this:
+### JSON: GH Archive, 2015-01-01 15:00–16:00 (11,351 events, 26 MB)
+
+The task (`tasks/gharchive.txt`) asks for exact numbers: count per event type, top 5 repos, top 3 users, pull request counts per action plus merged, and unusual records. `scripts/grade_gh.py` scores 29 checks against answers computed directly from the file.
+
+| run | model | total input tokens | output | cost | score |
+|---|---|---|---|---|---|
+| agent + logmap tools | Haiku 5.5 | 46,808 | 4,249 | $0.0051 | 28/29 |
+| agent + logmap tools | Opus 5.5 | 43,357 | 2,634 | $0.152 | 29/29 |
+
+Both models reported 35 pushes without commits. The true number is 43: 8 pushes with an empty commit list were similar enough to normal pushes to be merged into the main PushEvent shape. The grader checks that the anomaly is mentioned, not its count.
+
+### How to read the log results
 
 - "Found" means the final answer names the failure (phrase match, `scripts/grade.sh`). It measures detection only. It does not penalize false alarms or check whether counts and causes are correct.
 - The whole-log chunk notes, before merging, contained 17/19. The merge step lost the rare ones. The template map avoids that, because every rare message is already its own row.
@@ -264,10 +309,14 @@ log file ──► mask (tokens with digits, long hex → <*>) ──► Drain t
 
 - One record per line. Only *indented* continuation lines are joined to the line above. Other multi-line formats need a pre-processing step.
 - Lines are cut at 64 tokens before grouping, so detail past that point isn't parsed into slots.
+- JSON shapes merge records whose field sets overlap by ≥ 0.8, so a small structural difference (such as an empty array instead of a full one) can hide inside a large shape. Raise `-json-sim` to split more finely.
+- JSON support is for JSON lines (one object per line). A single big JSON array or pretty-printed JSON needs converting first, e.g. `jq -c '.[]' file.json > file.jsonl`.
 - Drain needs tuning per log family. `-sim 0.8` worked here; lower values merge unrelated short messages.
 - Regex slot types are inferred from samples. Rare variants cause `fallback` templates, which you repair with the options above.
 - The benchmarks are single runs on one dataset.
 
 ## Data
+
+GH Archive data is from [gharchive.org](https://www.gharchive.org/) (public GitHub events); `scripts/get-gharchive.sh` downloads it.
 
 BGL is from [Loghub](https://github.com/logpai/loghub) (He et al., *Loghub: A Large Collection of System Log Datasets for AI-driven Log Analytics*, ISSRE 2023), downloaded from Zenodo record 8196385. It isn't included in this repository; `scripts/get-bgl.sh` downloads it.

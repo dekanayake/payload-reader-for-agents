@@ -170,15 +170,18 @@ func writeReport(dir string, s Summary, answer string) error {
 
 // ------------------------------------------------------------------- agent
 
-const agentSystem = `You investigate large log files with the logmap tools. The raw log is far too big to read;
-the tools expose a Drain template index of it (one template per distinct message shape, variables as <*>).
-Start with overview: it shows the template map (the full map when it is small). Read the whole map before
-deciding what matters - frequent fatal errors and one-off events both count. Then drill down only where
-needed with get_samples, param_values, timeline, get_context, co_occurring and grep. Keep limits small.
-Answer from evidence the tools returned.`
+const agentSystem = `You investigate large files with the logmap tools. The file is far too big to read;
+the tools expose an index of it: one template per distinct record shape (text logs: message shapes with
+variables as <*>; JSON: kind fields plus field set). Start with overview: it shows the template map (the full
+map when it is small). Read the whole map before deciding what matters. Then drill down only where needed.
+For counting or grouping questions on JSON use field_values (exact counts across all records). Keep limits
+small. Answer from evidence the tools returned.`
 
-// Agent runs the tool-using investigation.
-func Agent(exe, dbPath, model, outDir string) (Summary, error) {
+// Agent runs the tool-using investigation. task "" means the default Task.
+func Agent(exe, dbPath, model, outDir, task string) (Summary, error) {
+	if task == "" {
+		task = Task
+	}
 	if err := os.MkdirAll(outDir, 0o755); err != nil {
 		return Summary{}, err
 	}
@@ -193,7 +196,7 @@ func Agent(exe, dbPath, model, outDir string) (Summary, error) {
 	args := append(baseArgs(model, agentSystem), "--mcp-config", cfgPath, "--allowedTools", "mcp__logmap")
 	start := time.Now()
 	streamPath := filepath.Join(outDir, "transcript.jsonl")
-	r, err := runClaude(args, Task, streamPath)
+	r, err := runClaude(args, task, streamPath)
 	if err != nil {
 		return Summary{}, err
 	}
@@ -297,7 +300,10 @@ type chunkResult struct {
 
 // Baseline sends the whole log in chunks, then merges. Finished chunks are
 // cached in outDir/chunks so an interrupted run can resume.
-func Baseline(logPath, model, outDir string, chunkBytes, parallel, maxChunks int) (Summary, error) {
+func Baseline(logPath, model, outDir string, chunkBytes, parallel, maxChunks int, task string) (Summary, error) {
+	if task == "" {
+		task = Task
+	}
 	chunks, err := Chunks(logPath, chunkBytes)
 	if err != nil {
 		return Summary{}, err
@@ -360,7 +366,7 @@ func Baseline(logPath, model, outDir string, chunkBytes, parallel, maxChunks int
 		total.add(r.Usage)
 		fmt.Fprintf(&merged, "### slice %d of %d\n%s\n\n", r.Index+1, len(chunks), r.Result)
 	}
-	prompt := fmt.Sprintf("Findings from %d analysts (slices are in time order):\n\n%s\n\n%s", len(chunks), merged.String(), Task)
+	prompt := fmt.Sprintf("Findings from %d analysts (slices are in time order):\n\n%s\n\n%s", len(chunks), merged.String(), task)
 	r, err := runClaude(baseArgs(model, reduceSystem), prompt, "", noCache)
 	if err != nil {
 		return Summary{}, fmt.Errorf("reduce: %w", err)

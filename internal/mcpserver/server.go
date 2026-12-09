@@ -49,13 +49,15 @@ func Tools(e *query.Engine) []Tool {
 	return []Tool{
 		def("overview", "Size and time range of the indexed log plus its template map: every template when there are at most 300, otherwise the top 10 by volume. Call first.", e.Overview),
 		def("list_templates", "List log templates (Drain clusters: one row per distinct message shape, variables shown as <*>) with count, first/last time and an interestingness score. Use sort=score to find suspicious ones, sort=rare for one-off events, contains= to filter by text.", e.ListTemplates),
-		def("get_samples", "Raw log lines belonging to one template, evenly spread over time (optionally within a time range).", e.Samples),
+		def("get_samples", "Records of one template, evenly spread over time (optionally within a time range). Text logs: raw lines. JSON: compact path=value pairs (choose paths with fields=).", e.Samples),
 		def("get_context", "Raw lines surrounding one occurrence of a template (with each line's template id), to see what happened just before/after it.", e.Context),
 		def("param_values", "For each <*> slot of a template, the most common concrete values (e.g. which nodes, error codes, files). Use it to see WHO/WHAT is affected.", e.ParamValues),
 		def("timeline", "Counts over time for up to 8 templates, to see bursts, start/stop times and whether events line up.", e.Timeline),
 		def("co_occurring", "Templates that appear within a time window around a template's occurrences: candidate causes and effects.", e.CoOccurring),
 		def("template_regex", "The regex generated for a template: fixed words literal, each <*> a named, typed capture group (int, ip:port, datetime, hex, enum, shape...). Shows slot meanings, match rate and a parsed example. Use the regex with grep or extract.", e.TemplateRegex),
-		def("extract", "Apply a template's regex to its lines and return chosen slots as a table (structured fields: node, code, file, ...) instead of raw lines.", e.Extract),
+		def("extract", "Return chosen fields of a template's records as a table. Text logs: regex slot names (s0, s1, ...). JSON: field paths (e.g. repo.name, payload.size).", e.Extract),
+		def("schema", "JSON indexes: a shape's field paths with type, % of records that have it, and an example value. Use prefix= to zoom into a sub-object.", e.Schema),
+		def("field_values", "JSON indexes: most common values of one field path, in one shape (id) or across ALL records (omit id). Exact counts for files up to 50,000 records. Use it for counting/grouping questions (top repos, users, actions).", e.FieldValues),
 		def("grep", "Regex search over the raw log (optionally only a time range). Returns total match count and the first matching lines. Fallback for things templates don't capture.", e.Grep),
 	}
 }
