@@ -1,0 +1,273 @@
+# logmap: give AI agents a map of a huge log instead of the log
+
+Sending a large log to an LLM is expensive and often impossible. A 25 MB log is about **16.5 million tokens**, far more than any context window. `logmap` reads the log once, with no AI, and builds a small index:
+
+1. **Templates.** Every line is grouped by its "shape" with the [Drain](https://jiemingzhu.github.io/pub/pjhe_icws2017.pdf) algorithm. Changing values (numbers, IDs, IPs, timestamps) become `<*>`. 145,958 lines become **162 templates** in about 2 seconds.
+2. **Regexes.** Each template also gets a typed regex (`int`, `ip:port`, `datetime`, `enum`, node-ID shape, …) that pulls the values out as named fields. It is checked against every line, and the result is kept in an editable config file.
+3. **Tools.** An MCP server (the standard way to plug tools into Claude) lets an agent read the template map first, then fetch only the lines it needs, by template ID, time range, field value or regex.
+
+On a real 25 MB supercomputer log with 19 known failure types, an agent using these tools found **17/19 with 125K tokens**. Sending the whole log in chunks found **6/19 with 16.5M tokens**. See [Results](#results).
+
+---
+
+## Contents
+
+- [Install](#install)
+- [Quick start](#quick-start)
+- [Use it from Claude Code](#use-it-from-claude-code)
+- [Commands](#commands)
+- [Agent tools](#agent-tools)
+- [Template regexes and the config file](#template-regexes-and-the-config-file)
+- [Database: info, backup, restore, export, reset](#database-info-backup-restore-export-reset)
+- [Benchmark](#benchmark)
+- [Results](#results)
+- [How it works](#how-it-works)
+- [Limitations](#limitations)
+
+---
+
+## Install
+
+You need Go 1.26 or newer. An older Go will download the right version automatically.
+
+```bash
+git clone https://github.com/OWNER/log-analyzer-for-agents.git
+cd log-analyzer-for-agents
+go build -o bin/logmap ./cmd/logmap
+bin/logmap            # prints usage
+```
+
+Only for the Claude-powered parts (`bench-*`, `fix-regex`): the [Claude Code CLI](https://code.claude.com) (`claude`), logged in.
+
+## Quick start
+
+```bash
+# 1. Get a test log: a 25 MB slice of the public BGL supercomputer log (Loghub).
+#    Downloads 57 MB once and writes data/bgl_25mb.log + hidden labels in data/ground_truth/.
+scripts/get-bgl.sh
+
+# 2. Build the index (templates + regexes). Any text log works; one record per line,
+#    indented lines are attached to the line above (stack traces).
+bin/logmap index -log data/bgl_25mb.log -db data/bgl_25mb.db
+#  indexed 26214376 bytes, 145958 lines, 145958 records -> 162 templates in 1.9s
+#  regexes: 0 from config, 160 inferred, 2 fallback (slots widened to \S+; run fix-regex) ...
+
+# 3. Look at the map, the same view an agent gets first.
+bin/logmap tool -db data/bgl_25mb.db overview
+
+# 4. Drill down with any tool (name + JSON arguments).
+bin/logmap tool -db data/bgl_25mb.db get_samples    '{"id":69,"n":3}'
+bin/logmap tool -db data/bgl_25mb.db param_values   '{"id":1}'
+bin/logmap tool -db data/bgl_25mb.db template_regex '{"id":1}'
+bin/logmap tool -db data/bgl_25mb.db extract        '{"id":1,"fields":["s2","s6"],"n":5}'
+bin/logmap tool -db data/bgl_25mb.db grep           '{"pattern":"kernel panic","limit":5}'
+```
+
+The index stores the absolute path of the log, so keep the log where it was when you indexed it.
+
+## Use it from Claude Code
+
+Register the MCP server, using absolute paths:
+
+```bash
+claude mcp add logmap -- "$PWD/bin/logmap" mcp -db "$PWD/data/bgl_25mb.db"
+```
+
+Then ask in a Claude Code session, for example: *"Use the logmap tools to find the significant problems in this log: what failed, where, when, how often, and the likely root cause."*
+
+Any MCP client works. The server is `bin/logmap mcp -db FILE` over stdio.
+
+## Commands
+
+| command | what it does |
+|---|---|
+| `index -log FILE -db FILE [-regex-config config/regex.json] [-sim 0.8] [-depth 4] [-max-children 100]` | Build the index: Drain templates, per-line positions, scores, regexes. Overwrites `-db`. |
+| `tool -db FILE NAME '{json}'` | Run one agent tool from the shell. |
+| `mcp -db FILE` | MCP server on stdio, for Claude Code or other MCP clients. |
+| `check-regex -db FILE` | Test every line against its template's regex and report misses. |
+| `regex-todo -db FILE [-id N]` | Show fallback templates with sample lines and the lines their regex rejected. |
+| `regex-set -db FILE -id N -regex RE [-source claude\|manual]` | Test a regex on every line of template N; save it only if all of them match. |
+| `fix-regex -db FILE [-fix-model claude-opus-5-5] [-id N] [-max 20]` | Ask Claude (headless `claude -p`) for better regexes for fallback templates. |
+| `db-info / db-backup / db-restore / db-export / db-reset` | See [Database](#database-info-backup-restore-export-reset). |
+| `bench-agent -db FILE -model M -out DIR` | Benchmark: Claude investigates through the tools. |
+| `bench-baseline -log FILE -model M -out DIR [-chunk-bytes 160000] [-parallel 8]` | Benchmark: send the whole log in chunks, then merge. |
+
+**Drain settings:** `-sim` is how similar two lines must be to share a template (0–1; higher means more, smaller templates). `-depth` is how many leading tokens route lines through the tree (depth − 2). `-max-children` caps the branches per tree node.
+
+## Agent tools
+
+Each tool returns short plain text (cheaper than JSON), capped at about 12K characters.
+
+| tool | answers |
+|---|---|
+| `overview` | Size and time range, plus the **whole template map** when there are ≤ 300 templates (otherwise the top 10). |
+| `list_templates` | Templates sorted by `score` (severity words + rarity + burstiness + late first appearance), `count`, `rare` or `first_seen`; `contains=` filters by text. |
+| `get_samples` | Real lines of one template, spread evenly over time or within a time range. |
+| `get_context` | The lines around one occurrence, each tagged with its template. |
+| `param_values` | For each `<*>` slot, the most common values (which nodes, codes, files). |
+| `timeline` | Counts over time for up to 8 templates. |
+| `co_occurring` | Templates that appear near a template's occurrences, as candidate causes and effects. |
+| `template_regex` | A template's regex, its slot types, match rate and one parsed example. |
+| `extract` | Apply a template's regex and return the chosen fields as a table. |
+| `grep` | Regex search over the raw log, optionally within a time range. The fallback for things templates don't capture. |
+
+Lines are fetched by byte offset (where each line starts in the file), which is stored at index time. Only `grep` reads the whole file.
+
+## Template regexes and the config file
+
+When you run `index`, each `<*>` slot gets a pattern inferred from up to 200 sample values:
+
+`int` → `float` → `ipv4` → `ip:port` → `datetime` → `hex` → `enum` (a few fixed words) → `shape` (e.g. `[A-Za-z0-9_]+-[A-Za-z0-9_]+:…`) → `\S+`
+
+Every regex is then tested against **all** lines of its template. If a slot rejects a real value, only that slot is widened to `\S+` and the template is marked **`fallback`**. Every line still matches; that slot just isn't parsed precisely.
+
+All regexes are written to **`config/regex.json`**, one entry per template text:
+
+```json
+{
+  "template": "<*> <*> <*> <*> <*> RAS KERNEL INFO data cache <*> parity error detected. attempting to correct",
+  "regex": "^\\s*(?P<s0>-?\\d+)\\s+ ... (?P<s5>(?:flush|search))\\s+parity\\s+error ...$",
+  "slots": "s0=int(after \"^\") ... s5=enum(after \"cache\")",
+  "source": "claude",
+  "verified_lines": 13929,
+  "verified_matched": 13929
+}
+```
+
+| `source` | meaning | on the next `index` |
+|---|---|---|
+| `inferred` | Generated automatically and matched every line. | Regenerated. |
+| `fallback` | Some slots widened to `\S+`. | Regenerated. Fix with the options below. |
+| `claude` | Written by Claude, then verified on every line. | **Reused** if it still matches every line. |
+| `manual` | Written by a person (via `regex-set -source manual`). | **Reused** if it still matches every line. |
+
+Entries are keyed by template text, not ID, so a fix carries over to future logs with the same message shapes.
+
+### Fixing fallback templates
+
+You have three options, and all of them save through the same every-line check.
+
+```bash
+# A. Automatic: Claude writes them (headless), Go verifies, retries up to 3 times.
+bin/logmap fix-regex -db data/bgl_25mb.db
+
+# B. Interactive: in Claude Code, run the bundled skill (.claude/skills/fix-log-regex/SKILL.md)
+/fix-log-regex
+
+# C. By hand.
+bin/logmap regex-todo -db data/bgl_25mb.db                 # what needs fixing, with example lines
+bin/logmap regex-set  -db data/bgl_25mb.db -id 149 -source manual -regex '^\s*(?P<s0>...)...$'
+bin/logmap check-regex -db data/bgl_25mb.db                # expect 100%
+```
+
+`regex-set` rejects a regex that doesn't compile, that changes the named groups (`s0…sN`, same order), or that misses even one line. Nothing is saved in those cases.
+
+## Database: info, backup, restore, export, reset
+
+The index (`*.db`) is a single SQLite file built entirely from the log, so you can always rebuild it with `index`. `config/regex.json` is **not** rebuilt from anything: it holds the Claude and manual regex fixes. Backups include both.
+
+```bash
+# What's in it: size, row counts, metadata, regex sources
+bin/logmap db-info -db data/bgl_25mb.db
+
+# Backup: consistent snapshot (SQLite VACUUM INTO) + copy of the regex config
+bin/logmap db-backup -db data/bgl_25mb.db                   # -> backups/bgl_25mb-YYYYMMDD-HHMMSS.db
+                                                            #    backups/regex-YYYYMMDD-HHMMSS.json
+bin/logmap db-backup -db data/bgl_25mb.db -out /some/dir
+
+# Restore (checks the file is a logmap index first)
+bin/logmap db-restore -db data/bgl_25mb.db -from backups/bgl_25mb-20261209-153259.db
+bin/logmap db-restore -db data/bgl_25mb.db -from backups/bgl_25mb-20261209-153259.db \
+                      -from-config backups/regex-20261209-153259.json      # also restore regexes
+
+# Export as plain files
+bin/logmap db-export -db data/bgl_25mb.db                   # -> export/meta.json, templates.csv, regex_misses.csv
+bin/logmap db-export -db data/bgl_25mb.db -records          # + records.csv (one row per log line: template, offset, time)
+
+# Clear / reset: deletes the index file. The log and config/regex.json are not touched.
+bin/logmap db-reset -db data/bgl_25mb.db -yes               # refuses without -yes
+bin/logmap index -log data/bgl_25mb.log -db data/bgl_25mb.db  # rebuild
+
+# Full reset, including the regex fixes. Back up first; this loses Claude/manual regexes.
+bin/logmap db-backup -db data/bgl_25mb.db
+rm config/regex.json
+```
+
+The same operations with the `sqlite3` CLI, if you prefer:
+
+```bash
+sqlite3 data/bgl_25mb.db "VACUUM INTO 'backups/manual.db'"                  # backup
+sqlite3 -header -csv data/bgl_25mb.db "SELECT * FROM templates" > templates.csv  # export
+sqlite3 data/bgl_25mb.db "SELECT id, count, template FROM templates ORDER BY count DESC LIMIT 10"
+```
+
+Tables: `meta` (key/value), `templates` (one row per template: counts, times, score, regex), `records` (one row per log record: template, byte offset, length, unix time), `regex_misses` (lines a fallback template's inferred regex rejected).
+
+## Benchmark
+
+Both benchmarks call Claude through `claude -p` with no built-in tools, no settings and no CLAUDE.md, and record the exact token counts the CLI reports.
+
+```bash
+scripts/get-bgl.sh
+bin/logmap index -log data/bgl_25mb.log -db data/bgl_25mb.db
+
+# Agent with only the logmap tools
+bin/logmap bench-agent -db data/bgl_25mb.db -model claude-opus-5-5 -out runs/agent-opus
+
+# Whole log: ~164 chunks of 160 KB (kept under 100K tokens each), then one merge call.
+# Finished chunks are cached in OUT/chunks, so an interrupted run resumes.
+# Uses ~16.5M input tokens. On a Claude subscription this can use up a 5-hour usage limit.
+bin/logmap bench-baseline -log data/bgl_25mb.log -model claude-haiku-5-5 -out runs/baseline-haiku
+
+# Score: how many of the 19 hidden alert types each final answer names
+scripts/grade.sh runs/*/report.md
+```
+
+Each run writes `report.md` (answer and token table), `summary.json`, and for agents `transcript.jsonl` plus `transcript-tools.txt` (every tool call).
+
+## Results
+
+Test log: a 25 MB slice of BGL (145,958 lines, 2005-09-29 to 2005-10-29) containing 19 labeled alert types, from 7,006 occurrences down to 1. Run on 2026-12-09. Token counts come from the Claude Code CLI; costs are list prices.
+
+| run | model | total input tokens | output | cost | alert types found |
+|---|---|---|---|---|---|
+| agent v1 (agent read only the top-25 list) | Haiku 5.5 | 54,743 | 5,726 | $0.0066 | 13/19 |
+| agent v3 (full map in `overview`) | Haiku 5.5 | 96,294 | 8,672 | $0.0098 | 13/19 |
+| agent v2 | Opus 5.5 | 84,563 | 4,133 | $0.246 | 15/19 |
+| agent v3 (full map in `overview`) | Opus 5.5 | 124,978 | 4,157 | $0.297 | **17/19** |
+| whole log, 164 chunks + merge | Haiku 5.5 | 16,567,170 | 232,046 | $4.79 | 6/19 |
+
+How to read this:
+
+- "Found" means the final answer names the failure (phrase match, `scripts/grade.sh`). It measures detection only. It does not penalize false alarms or check whether counts and causes are correct.
+- The whole-log chunk notes, before merging, contained 17/19. The merge step lost the rare ones. The template map avoids that, because every rare message is already its own row.
+- Each setup ran once. The tool design was changed (v1 → v3) after looking at which alerts were missed, so the v3 scores are somewhat optimistic.
+
+## How it works
+
+```
+log file ──► mask (tokens with digits, long hex → <*>) ──► Drain tree ──► template id per line
+   │                                                                          │
+   └──────────── byte offset + timestamp per line ─────────────────────► SQLite index
+                                                                              │
+              regex per template (typed slots, verified on all lines) ◄───────┤
+                                                                              │
+   agent ◄── MCP tools: overview → samples / params / timeline / context / extract / grep
+```
+
+- **Masking:** any token containing a digit, or a long hex string, becomes `<*>` before grouping.
+- **Drain:** routes a line by its token count, then by its first tokens (`depth − 2`), then joins the most similar template if similarity ≥ `-sim`. Similarity is the share of the line's real (unmasked) words that equal the template's. Positions that differ become `<*>`.
+- **Score:** `2×severity + log10(total/count) + burstiness + 0.5 if first seen after the first 20% of the log`.
+- **Timestamps** recognized: ISO `YYYY-MM-DD hh:mm:ss`, BGL `YYYY-MM-DD-hh.mm.ss`, 10-digit unix seconds, syslog `Mon dd hh:mm:ss`.
+
+## Limitations
+
+- One record per line. Only *indented* continuation lines are joined to the line above. Other multi-line formats need a pre-processing step.
+- Lines are cut at 64 tokens before grouping, so detail past that point isn't parsed into slots.
+- Drain needs tuning per log family. `-sim 0.8` worked here; lower values merge unrelated short messages.
+- Regex slot types are inferred from samples. Rare variants cause `fallback` templates, which you repair with the options above.
+- The benchmarks are single runs on one dataset.
+
+## Data
+
+BGL is from [Loghub](https://github.com/logpai/loghub) (He et al., *Loghub: A Large Collection of System Log Datasets for AI-driven Log Analytics*, ISSRE 2023), downloaded from Zenodo record 8196385. It isn't included in this repository; `scripts/get-bgl.sh` downloads it.

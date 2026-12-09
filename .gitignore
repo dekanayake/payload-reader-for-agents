@@ -1,0 +1,18 @@
+# build output
+/bin/
+
+# datasets, indexes and generated files (see scripts/get-bgl.sh)
+/data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# benchmark runs: transcripts contain local absolute paths
+/runs/
+
+# backups and exports
+/backups/
+/export/
+
+.DS_Store

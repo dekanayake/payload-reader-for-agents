@@ -1,0 +1,181 @@
+// logmap: index a large log with Drain, expose drill-down tools to an agent,
+// and benchmark the token cost against sending the whole log.
+package main
+
+import (
+	"context"
+	"flag"
+	"fmt"
+	"os"
+	"path/filepath"
+
+	"logmap/internal/bench"
+	"logmap/internal/dbops"
+	"logmap/internal/index"
+	"logmap/internal/mcpserver"
+	"logmap/internal/query"
+	"logmap/internal/regexfix"
+)
+
+const usage = `usage:
+  logmap index -log FILE -db FILE [-regex-config config/regex.json] [-depth 4] [-sim 0.8] [-max-children 100]
+  logmap fix-regex -db FILE [-regex-config config/regex.json] [-fix-model claude-opus-5-5] [-id N] [-max 20]
+  logmap tool  -db FILE NAME ['{"json":"args"}']      run one tool and print its output
+  logmap regex-todo -db FILE [-id N]                   fallback templates + lines, for writing a regex
+  logmap regex-set  -db FILE -id N -regex RE [-source claude|manual]   verify on every line, save if all match
+  logmap db-info    -db FILE                           size, row counts, metadata
+  logmap db-backup  -db FILE [-out backups]            snapshot index + regex config (timestamped)
+  logmap db-restore -db FILE -from BACKUP.db [-from-config regex-STAMP.json]
+  logmap db-export  -db FILE [-out export] [-records]  meta.json, templates.csv, regex_misses.csv (+records.csv)
+  logmap db-reset   -db FILE -yes                      delete the index (log + regex config untouched)
+  logmap check-regex -db FILE                          test every line against its template's regex
+  logmap mcp   -db FILE                                MCP server on stdio
+  logmap bench-agent    -db FILE -model M -out DIR
+  logmap bench-baseline -log FILE -model M -out DIR [-chunk-bytes 160000] [-parallel 8] [-max-chunks 0]
+`
+
+func main() {
+	if len(os.Args) < 2 {
+		fmt.Fprint(os.Stderr, usage)
+		os.Exit(2)
+	}
+	fs := flag.NewFlagSet(os.Args[1], flag.ExitOnError)
+	logPath := fs.String("log", "", "log file")
+	dbPath := fs.String("db", "", "index database")
+	depth := fs.Int("depth", 4, "drain tree depth")
+	sim := fs.Float64("sim", 0.8, "drain similarity threshold")
+	maxChildren := fs.Int("max-children", 100, "drain max children per node")
+	regexCfg := fs.String("regex-config", "config/regex.json", "template regex config (JSON)")
+	from := fs.String("from", "", "db-restore: backup .db file")
+	fromCfg := fs.String("from-config", "", "db-restore: backup regex .json file (optional)")
+	withRecords := fs.Bool("records", false, "db-export: also export records.csv (one row per log line)")
+	yes := fs.Bool("yes", false, "db-reset: confirm deletion")
+	setRegex := fs.String("regex", "", "regex-set: the proposed regex")
+	setSource := fs.String("source", "claude", "regex-set: claude or manual")
+	setModel := fs.String("model-note", "", "regex-set: model name to record")
+	fixModel := fs.String("fix-model", "claude-opus-5-5", "model for fix-regex")
+	onlyID := fs.Int("id", 0, "fix-regex: only this template id")
+	maxFix := fs.Int("max", 20, "fix-regex: at most this many templates")
+	model := fs.String("model", "claude-haiku-5-5", "Claude model")
+	out := fs.String("out", "", "output directory (db-backup default: backups, db-export default: export)")
+	chunkBytes := fs.Int("chunk-bytes", 160000, "baseline chunk size in bytes")
+	parallel := fs.Int("parallel", 8, "baseline parallel CLI runs")
+	maxChunks := fs.Int("max-chunks", 0, "baseline: only the first N chunks (0 = all)")
+	fs.Parse(os.Args[2:])
+	if *out == "" {
+		switch os.Args[1] {
+		case "db-backup":
+			*out = "backups"
+		case "db-export":
+			*out = "export"
+		}
+	}
+
+	abs := func(p string) string { a, _ := filepath.Abs(p); return a }
+	var err error
+	switch os.Args[1] {
+	case "index":
+		var st index.Stats
+		st, err = index.Build(abs(*logPath), abs(*dbPath), index.Options{Depth: *depth, SimTh: *sim, MaxChildren: *maxChildren, RegexConfig: abs(*regexCfg)})
+		if err == nil {
+			fmt.Printf("indexed %d bytes, %d lines, %d records -> %d templates in %s\n", st.Bytes, st.Lines, st.Records, st.Templates, st.Elapsed.Round(1e6))
+			r := st.Regex
+			fmt.Printf("regexes: %d from config, %d inferred, %d fallback (slots widened to \\S+; run fix-regex), %d config entries no longer matched -> %s\n", r.Config, r.Inferred, r.Fallback, r.ConfigFailed, *regexCfg)
+		}
+	case "tool":
+		var e *query.Engine
+		if e, err = query.Open(abs(*dbPath)); err == nil {
+			args := []byte(fs.Arg(1))
+			var s string
+			if s, err = mcpserver.Call(e, fs.Arg(0), args); err == nil {
+				fmt.Println(s)
+			}
+		}
+	case "fix-regex":
+		var reps []regexfix.Report
+		reps, err = regexfix.Fix(abs(*dbPath), abs(*regexCfg), *fixModel, *onlyID, *maxFix, 3)
+		var total bench.Usage
+		for _, r := range reps {
+			total.Add(r.Usage)
+			state := "REJECTED, kept fallback"
+			if r.Accepted {
+				state = "ACCEPTED"
+			}
+			fmt.Printf("T%d: %s after %d call(s): %s; tokens in %d out %d\n   %s\n", r.ID, state, r.Tries, r.Reason, r.Usage.TotalInput(), r.Usage.Output, r.Regex)
+		}
+		fmt.Printf("fix-regex: %d templates, total input %d tokens, output %d, cost $%.4f -> %s\n", len(reps), total.TotalInput(), total.Output, total.CostUSD, *regexCfg)
+	case "regex-todo":
+		var s string
+		if s, err = regexfix.Todo(abs(*dbPath), abs(*regexCfg), *onlyID); err == nil {
+			fmt.Print(s)
+		}
+	case "regex-set":
+		var s string
+		if s, err = regexfix.Set(abs(*dbPath), abs(*regexCfg), *onlyID, *setRegex, *setSource, *setModel); err == nil {
+			fmt.Println(s)
+		}
+	case "db-info":
+		var s string
+		if s, err = dbops.Info(abs(*dbPath)); err == nil {
+			fmt.Print(s)
+		}
+	case "db-backup":
+		var files []string
+		if files, err = dbops.Backup(abs(*dbPath), abs(*regexCfg), abs(*out)); err == nil {
+			for _, f := range files {
+				fmt.Println("wrote", f)
+			}
+		}
+	case "db-restore":
+		cfg := ""
+		if *fromCfg != "" {
+			cfg = abs(*fromCfg)
+		}
+		if err = dbops.Restore(abs(*dbPath), abs(*from), abs(*regexCfg), cfg); err == nil {
+			fmt.Printf("restored %s from %s\n", *dbPath, *from)
+			if cfg != "" {
+				fmt.Printf("restored %s from %s\n", *regexCfg, *fromCfg)
+			}
+		}
+	case "db-export":
+		var files []string
+		if files, err = dbops.Export(abs(*dbPath), abs(*out), *withRecords); err == nil {
+			for _, f := range files {
+				fmt.Println("wrote", f)
+			}
+		}
+	case "db-reset":
+		if !*yes {
+			err = fmt.Errorf("db-reset deletes %s; re-run with -yes (take a backup first: logmap db-backup -db %s)", *dbPath, *dbPath)
+			break
+		}
+		if err = dbops.Reset(abs(*dbPath)); err == nil {
+			fmt.Printf("deleted %s (log file and %s untouched); rebuild with: logmap index -log LOG -db %s\n", *dbPath, *regexCfg, *dbPath)
+		}
+	case "check-regex":
+		err = checkRegex(abs(*dbPath))
+	case "mcp":
+		var e *query.Engine
+		if e, err = query.Open(abs(*dbPath)); err == nil {
+			err = mcpserver.Serve(context.Background(), e)
+		}
+	case "bench-agent":
+		exe, _ := os.Executable()
+		var s bench.Summary
+		if s, err = bench.Agent(exe, abs(*dbPath), *model, abs(*out)); err == nil {
+			fmt.Printf("%s: total input %d tokens, output %d, cost $%.4f -> %s/report.md\n", s.Approach, s.Usage.TotalInput(), s.Usage.Output, s.Usage.CostUSD, *out)
+		}
+	case "bench-baseline":
+		var s bench.Summary
+		if s, err = bench.Baseline(abs(*logPath), *model, abs(*out), *chunkBytes, *parallel, *maxChunks); err == nil {
+			fmt.Printf("%s: total input %d tokens, output %d, cost $%.4f -> %s/report.md\n", s.Approach, s.Usage.TotalInput(), s.Usage.Output, s.Usage.CostUSD, *out)
+		}
+	default:
+		fmt.Fprint(os.Stderr, usage)
+		os.Exit(2)
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "error:", err)
+		os.Exit(1)
+	}
+}

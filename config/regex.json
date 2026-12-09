@@ -1,0 +1,1467 @@
+{
+  "version": 1,
+  "templates": [
+    {
+      "template": "\u003c*\u003e \u003c*\u003e - \u003c*\u003e RAS KERNEL FATAL Kill job \u003c*\u003e timed out. Block freed.",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+-\\s+(?P\u003cs2\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+RAS\\s+KERNEL\\s+FATAL\\s+Kill\\s+job\\s+(?P\u003cs3\u003e-?\\d+)\\s+timed\\s+out\\.\\s+Block\\s+freed\\.\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=datetime(after \"-\") s3=int(after \"job\")",
+      "source": "inferred",
+      "verified_lines": 49,
+      "verified_matched": 49,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e NULL DISCOVERY ERROR Node card status: no ALERTs are active. Clock Mode is Low. Clock Select is Midplane. Phy JTAG Reset is asserted. ASIC JTAG Reset is asserted. Temperature Mask is not active. No temperature error. Temperature Limit Error Latch is clear. PGOOD IS NOT ASSERTED. PGOOD ERROR LATCH IS ACTIVE. MPGOOD \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c...\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003eR\\d+-M\\d+-N[0-9A-F])\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003eR\\d+-M\\d+-N[0-9A-F])\\s+NULL\\s+DISCOVERY\\s+ERROR\\s+Node\\s+card\\s+status:\\s+no\\s+ALERTs\\s+are\\s+active\\.\\s+Clock\\s+Mode\\s+is\\s+Low\\.\\s+Clock\\s+Select\\s+is\\s+Midplane\\.\\s+Phy\\s+JTAG\\s+Reset\\s+is\\s+asserted\\.\\s+ASIC\\s+JTAG\\s+Reset\\s+is\\s+asserted\\.\\s+Temperature\\s+Mask\\s+is\\s+not\\s+active\\.\\s+No\\s+temperature\\s+error\\.\\s+Temperature\\s+Limit\\s+Error\\s+Latch\\s+is\\s+clear\\.\\s+PGOOD\\s+IS\\s+NOT\\s+ASSERTED\\.\\s+PGOOD\\s+ERROR\\s+LATCH\\s+IS\\s+ACTIVE\\.\\s+MPGOOD\\s+(?P\u003cs5\u003eIS|is)\\s+(?P\u003cs6\u003eNOT|OK\\.)\\s+(?P\u003cs7\u003eOK\\.|MPGOOD)\\s+(?P\u003cs8\u003eMPGOOD|ERROR)\\s+(?P\u003cs9\u003eERROR|LATCH)\\s+(?P\u003cs10\u003eLATCH|IS)\\s+.*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=claude(after \"MPGOOD\") s6=claude(after \"\u003c*\u003e\") s7=claude(after \"\u003c*\u003e\") s8=claude(after \"\u003c*\u003e\") s9=claude(after \"\u003c*\u003e\") s10=claude(after \"\u003c*\u003e\")",
+      "source": "claude",
+      "model": "claude-opus-5-5",
+      "verified_lines": 907,
+      "verified_matched": 907,
+      "updated": "2026-12-09T23:28:07Z",
+      "note": "set via regex-set; replaced fallback slots s5,s6,s7,s8,s9,s10"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e NULL DISCOVERY ERROR Node card status: no ALERTs are active. Clock Mode is Low. Clock Select is Midplane. Phy JTAG Reset is asserted. ASIC JTAG Reset is not asserted. Temperature Mask is not active. No temperature error. Temperature Limit Error Latch is clear. PGOOD IS NOT ASSERTED. PGOOD ERROR LATCH IS ACTIVE. MPGOOD \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c...\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+NULL\\s+DISCOVERY\\s+ERROR\\s+Node\\s+card\\s+status:\\s+no\\s+ALERTs\\s+are\\s+active\\.\\s+Clock\\s+Mode\\s+is\\s+Low\\.\\s+Clock\\s+Select\\s+is\\s+Midplane\\.\\s+Phy\\s+JTAG\\s+Reset\\s+is\\s+asserted\\.\\s+ASIC\\s+JTAG\\s+Reset\\s+is\\s+not\\s+asserted\\.\\s+Temperature\\s+Mask\\s+is\\s+not\\s+active\\.\\s+No\\s+temperature\\s+error\\.\\s+Temperature\\s+Limit\\s+Error\\s+Latch\\s+is\\s+clear\\.\\s+PGOOD\\s+IS\\s+NOT\\s+ASSERTED\\.\\s+PGOOD\\s+ERROR\\s+LATCH\\s+IS\\s+ACTIVE\\.\\s+MPGOOD\\s+(?P\u003cs5\u003e(?:IS|is))\\s+(?P\u003cs6\u003e(?:NOT|OK\\.))\\s+(?P\u003cs7\u003e(?:MPGOOD|OK\\.))\\s+(?P\u003cs8\u003e(?:ERROR|MPGOOD))\\s+(?P\u003cs9\u003e(?:ERROR|LATCH))\\s+.*\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=enum(after \"MPGOOD\") s6=enum(after \"\u003c*\u003e\") s7=enum(after \"\u003c*\u003e\") s8=enum(after \"\u003c*\u003e\") s9=enum(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 280,
+      "verified_matched": 280,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e NULL DISCOVERY INFO Node card VPD check: \u003c*\u003e node in processor card slot \u003c*\u003e do not match. VPD ecid \u003c*\u003e found \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e\\S+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e\\S+)\\s+NULL\\s+DISCOVERY\\s+INFO\\s+Node\\s+card\\s+VPD\\s+check:\\s+(?P\u003cs5\u003e[A-Za-z_]+\\d+)\\s+node\\s+in\\s+processor\\s+card\\s+slot\\s+(?P\u003cs6\u003e[A-Za-z_]+\\d+)\\s+do\\s+not\\s+match\\.\\s+VPD\\s+ecid\\s+(?P\u003cs7\u003e[A-Za-z0-9_]+,)\\s+found\\s+(?P\u003cs8\u003e(?:0x)?[0-9a-fA-F]+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=any(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=any(after \"\u003c*\u003e\") s5=shape(after \"check:\") s6=shape(after \"slot\") s7=shape(after \"ecid\") s8=hex(after \"found\")",
+      "source": "inferred",
+      "verified_lines": 650,
+      "verified_matched": 650,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e NULL DISCOVERY INFO Node card VPD check: missing \u003c*\u003e node, VPD ecid \u003c*\u003e in processor card slot \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+)\\s+NULL\\s+DISCOVERY\\s+INFO\\s+Node\\s+card\\s+VPD\\s+check:\\s+missing\\s+(?P\u003cs5\u003e[A-Za-z_]+\\d+)\\s+node,\\s+VPD\\s+ecid\\s+(?P\u003cs6\u003e(?:0x)?[0-9a-fA-F]+)\\s+in\\s+processor\\s+card\\s+slot\\s+(?P\u003cs7\u003e[A-Za-z_]+\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"missing\") s6=hex(after \"ecid\") s7=shape(after \"slot\")",
+      "source": "inferred",
+      "verified_lines": 32,
+      "verified_matched": 32,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e NULL DISCOVERY SEVERE Can not get assembly information for node card",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+NULL\\s+DISCOVERY\\s+SEVERE\\s+Can\\s+not\\s+get\\s+assembly\\s+information\\s+for\\s+node\\s+card\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 1151,
+      "verified_matched": 1151,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e NULL DISCOVERY WARNING Node card is not fully functional",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+NULL\\s+DISCOVERY\\s+WARNING\\s+Node\\s+card\\s+is\\s+not\\s+fully\\s+functional\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 1154,
+      "verified_matched": 1154,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e NULL HARDWARE SEVERE NodeCard is not fully functional",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+)\\s+NULL\\s+HARDWARE\\s+SEVERE\\s+NodeCard\\s+is\\s+not\\s+fully\\s+functional\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 5,
+      "verified_matched": 5,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e NULL HARDWARE SEVERE NodeCard power module \u003c*\u003e is not accessible",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+)\\s+NULL\\s+HARDWARE\\s+SEVERE\\s+NodeCard\\s+power\\s+module\\s+(?P\u003cs5\u003e[A-Za-z_]+\\d+)\\s+is\\s+not\\s+accessible\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"module\")",
+      "source": "inferred",
+      "verified_lines": 61,
+      "verified_matched": 61,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e NULL HARDWARE WARNING EndServiceAction \u003c*\u003e performed upon \u003c*\u003e by \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e\\S+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e\\S+)\\s+NULL\\s+HARDWARE\\s+WARNING\\s+EndServiceAction\\s+(?P\u003cs5\u003e-?\\d+)\\s+performed\\s+upon\\s+(?P\u003cs6\u003e\\S+)\\s+by\\s+(?P\u003cs7\u003e(?:cupps|root))\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=any(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=any(after \"\u003c*\u003e\") s5=int(after \"EndServiceAction\") s6=any(after \"upon\") s7=enum(after \"by\")",
+      "source": "inferred",
+      "verified_lines": 27,
+      "verified_matched": 27,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e NULL HARDWARE WARNING EndServiceAction is restarting the \u003c*\u003e in midplane \u003c*\u003e as part of Service Action \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+NULL\\s+HARDWARE\\s+WARNING\\s+EndServiceAction\\s+is\\s+restarting\\s+the\\s+(?P\u003cs5\u003e(?:LinkCards|NodeCards))\\s+in\\s+midplane\\s+(?P\u003cs6\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+as\\s+part\\s+of\\s+Service\\s+Action\\s+(?P\u003cs7\u003e-?\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=enum(after \"the\") s6=shape(after \"midplane\") s7=int(after \"Action\")",
+      "source": "inferred",
+      "verified_lines": 31,
+      "verified_matched": 31,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e NULL HARDWARE WARNING PrepareForService is being done on this Midplane \u003c*\u003e mCardSernum( \u003c*\u003e by root",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+NULL\\s+HARDWARE\\s+WARNING\\s+PrepareForService\\s+is\\s+being\\s+done\\s+on\\s+this\\s+Midplane\\s+(?P\u003cs5\u003e\\([A-Za-z_]+\\([A-Za-z_]+\\d+-[A-Za-z_]+\\d+\\),)\\s+mCardSernum\\(\\s+(?P\u003cs6\u003e[A-Za-z0-9_]+\\)\\))\\s+by\\s+root\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"Midplane\") s6=shape(after \"mCardSernum(\")",
+      "source": "inferred",
+      "verified_lines": 3,
+      "verified_matched": 3,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e NULL HARDWARE WARNING PrepareForService is being done on this part \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e by \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+NULL\\s+HARDWARE\\s+WARNING\\s+PrepareForService\\s+is\\s+being\\s+done\\s+on\\s+this\\s+part\\s+(?P\u003cs5\u003e\\([A-Za-z0-9_]+\\([A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+\\),)\\s+(?P\u003cs6\u003e[A-Za-z0-9_]+\\([A-Za-z0-9_]+\\),)\\s+(?P\u003cs7\u003e[A-Za-z0-9_]+\\([A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+\\),)\\s+(?P\u003cs8\u003e[A-Za-z_]+\\(\\d+\\.\\d+\\.\\d+\\.\\d+\\),)\\s+(?P\u003cs9\u003e[A-Za-z_]+\\(\\d+\\)\\))\\s+by\\s+(?P\u003cs10\u003e(?:cupps|root))\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"part\") s6=shape(after \"\u003c*\u003e\") s7=shape(after \"\u003c*\u003e\") s8=shape(after \"\u003c*\u003e\") s9=shape(after \"\u003c*\u003e\") s10=enum(after \"by\")",
+      "source": "inferred",
+      "verified_lines": 24,
+      "verified_matched": 24,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e NULL HARDWARE WARNING PrepareForService is being done on this rack \u003c*\u003e by root",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z_]+\\d+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z_]+\\d+)\\s+NULL\\s+HARDWARE\\s+WARNING\\s+PrepareForService\\s+is\\s+being\\s+done\\s+on\\s+this\\s+rack\\s+(?P\u003cs5\u003e\\([A-Za-z_]+\\d+\\))\\s+by\\s+root\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"rack\")",
+      "source": "inferred",
+      "verified_lines": 1,
+      "verified_matched": 1,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e NULL HARDWARE WARNING PrepareForService shutting down \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e as part of Service Action \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+NULL\\s+HARDWARE\\s+WARNING\\s+PrepareForService\\s+shutting\\s+down\\s+(?P\u003cs5\u003e[A-Za-z0-9_]+\\([A-Za-z0-9_]+\\([A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+\\),)\\s+(?P\u003cs6\u003e[A-Za-z0-9_]+\\([A-Za-z0-9_]+\\),)\\s+(?P\u003cs7\u003e[A-Za-z0-9_]+\\([A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+\\),)\\s+(?P\u003cs8\u003e[A-Za-z_]+\\(\\d+\\.\\d+\\.\\d+\\.\\d+\\),)\\s+(?P\u003cs9\u003e[A-Za-z_]+\\(\\d+\\)\\))\\s+as\\s+part\\s+of\\s+Service\\s+Action\\s+(?P\u003cs10\u003e-?\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"down\") s6=shape(after \"\u003c*\u003e\") s7=shape(after \"\u003c*\u003e\") s8=shape(after \"\u003c*\u003e\") s9=shape(after \"\u003c*\u003e\") s10=int(after \"Action\")",
+      "source": "inferred",
+      "verified_lines": 84,
+      "verified_matched": 84,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS APP FATAL ciod: Error loading /bgl/apps/followup/RAPTOR/new.raptor.trace: invalid or missing program image, Exec format error",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+APP\\s+FATAL\\s+ciod:\\s+Error\\s+loading\\s+/bgl/apps/followup/RAPTOR/new\\.raptor\\.trace:\\s+invalid\\s+or\\s+missing\\s+program\\s+image,\\s+Exec\\s+format\\s+error\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 1024,
+      "verified_matched": 1024,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS APP FATAL ciod: Error loading \u003c*\u003e invalid or missing program image, No such file or directory",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+APP\\s+FATAL\\s+ciod:\\s+Error\\s+loading\\s+(?P\u003cs5\u003e\\S+)\\s+invalid\\s+or\\s+missing\\s+program\\s+image,\\s+No\\s+such\\s+file\\s+or\\s+directory\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=any(after \"loading\")",
+      "source": "inferred",
+      "verified_lines": 9520,
+      "verified_matched": 9520,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS APP FATAL ciod: Error loading \u003c*\u003e invalid or missing program image, Permission denied",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+APP\\s+FATAL\\s+ciod:\\s+Error\\s+loading\\s+(?P\u003cs5\u003e\\S+)\\s+invalid\\s+or\\s+missing\\s+program\\s+image,\\s+Permission\\s+denied\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=any(after \"loading\")",
+      "source": "inferred",
+      "verified_lines": 17408,
+      "verified_matched": 17408,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS APP FATAL ciod: Error loading \u003c*\u003e program image too big, \u003c*\u003e \u003e \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+APP\\s+FATAL\\s+ciod:\\s+Error\\s+loading\\s+(?P\u003cs5\u003e\\S+)\\s+program\\s+image\\s+too\\s+big,\\s+(?P\u003cs6\u003e-?\\d+)\\s+\u003e\\s+(?P\u003cs7\u003e-?\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=any(after \"loading\") s6=int(after \"big,\") s7=int(after \"\u003e\")",
+      "source": "inferred",
+      "verified_lines": 1144,
+      "verified_matched": 1144,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS APP FATAL ciod: Error reading message prefix after \u003c*\u003e on CioStream socket to \u003c*\u003e Link has been severed",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+APP\\s+FATAL\\s+ciod:\\s+Error\\s+reading\\s+message\\s+prefix\\s+after\\s+(?P\u003cs5\u003e(?:LOAD_MESSAGE|LOGIN_MESSAGE|UNKNOWN))\\s+on\\s+CioStream\\s+socket\\s+to\\s+(?P\u003cs6\u003e\\d{1,3}(?:\\.\\d{1,3}){3}:\\d+:?)\\s+Link\\s+has\\s+been\\s+severed\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=enum(after \"after\") s6=ip:port(after \"to\")",
+      "source": "inferred",
+      "verified_lines": 7006,
+      "verified_matched": 7006,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS APP FATAL ciod: Error reading message prefix after LOAD_MESSAGE on CioStream socket to \u003c*\u003e Connection reset by peer",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+APP\\s+FATAL\\s+ciod:\\s+Error\\s+reading\\s+message\\s+prefix\\s+after\\s+LOAD_MESSAGE\\s+on\\s+CioStream\\s+socket\\s+to\\s+(?P\u003cs5\u003e\\d{1,3}(?:\\.\\d{1,3}){3}:\\d+:?)\\s+Connection\\s+reset\\s+by\\s+peer\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=ip:port(after \"to\")",
+      "source": "inferred",
+      "verified_lines": 4,
+      "verified_matched": 4,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS APP FATAL ciod: LOGIN \u003c*\u003e failed: No such file or directory",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+APP\\s+FATAL\\s+ciod:\\s+LOGIN\\s+(?P\u003cs5\u003e\\S+)\\s+failed:\\s+No\\s+such\\s+file\\s+or\\s+directory\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=any(after \"LOGIN\")",
+      "source": "inferred",
+      "verified_lines": 2666,
+      "verified_matched": 2666,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL \u003c*\u003e Microloader Assertion",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+(?P\u003cs5\u003e(?:FATAL|INFO))\\s+Microloader\\s+Assertion\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=enum(after \"KERNEL\")",
+      "source": "inferred",
+      "verified_lines": 18,
+      "verified_matched": 18,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+(?P\u003cs5\u003e\\S+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=any(after \"FATAL\")",
+      "source": "inferred",
+      "verified_lines": 70,
+      "verified_matched": 70,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL \u003c*\u003e \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+(?P\u003cs5\u003e[A-Za-z0-9_]+)\\s+(?P\u003cs6\u003e\\S+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"FATAL\") s6=any(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 14,
+      "verified_matched": 14,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+(?P\u003cs5\u003e\\S+)\\s+(?P\u003cs6\u003e\\S+)\\s+(?P\u003cs7\u003e\\S+)\\s+(?P\u003cs8\u003e\\S+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=any(after \"FATAL\") s6=any(after \"\u003c*\u003e\") s7=any(after \"\u003c*\u003e\") s8=any(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 271,
+      "verified_matched": 271,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL \u003c*\u003e \u003c*\u003e control register: \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+(?P\u003cs5\u003e[A-Za-z_]+\\d+)\\s+(?P\u003cs6\u003e(?:ecc|global))\\s+control\\s+register:\\s+(?P\u003cs7\u003e(?:0x)?[0-9a-fA-F]+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"FATAL\") s6=enum(after \"\u003c*\u003e\") s7=hex(after \"register:\")",
+      "source": "inferred",
+      "verified_lines": 8,
+      "verified_matched": 8,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL \u003c*\u003e \u003c*\u003e status register: \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+(?P\u003cs5\u003e[A-Za-z0-9_]+)\\s+(?P\u003cs6\u003e(?:check|ecc))\\s+status\\s+register:\\s+(?P\u003cs7\u003e(?:0x)?[0-9a-fA-F]+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"FATAL\") s6=enum(after \"\u003c*\u003e\") s7=hex(after \"register:\")",
+      "source": "inferred",
+      "verified_lines": 9,
+      "verified_matched": 9,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL \u003c*\u003e Message=Invalid JtagId = \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+:[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+:[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+(?P\u003cs5\u003e[A-Za-z_]+=[A-Za-z_]+://[A-Za-z_]+:[A-Za-z_]+\\d+:\\d+[A-Za-z_]+:\\d+:[A-Za-z_]+:\\d+[A-Za-z_]+:\\d+:\\d+[A-Za-z_]+:\\d+:[A-Za-z_]+\\d+:\\d+:[A-Za-z_]+\\d+/[A-Za-z_]+/\\d+)\\s+Message=Invalid\\s+JtagId\\s+=\\s+(?P\u003cs6\u003e(?:0x)?[0-9a-fA-F]+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"FATAL\") s6=hex(after \"=\")",
+      "source": "inferred",
+      "verified_lines": 7,
+      "verified_matched": 7,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL \u003c*\u003e Message=ScomError",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+:[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+:[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+(?P\u003cs5\u003e[A-Za-z_]+=[A-Za-z_]+://[A-Za-z_]+:[A-Za-z_]+\\d+:\\d+[A-Za-z_]+:\\d+:[A-Za-z_]+:\\d+[A-Za-z_]+:\\d+:\\d+[A-Za-z_]+:\\d+:[A-Za-z_]+\\d+:\\d+:[A-Za-z_]+\\d+/[A-Za-z_]+/\\d+)\\s+Message=ScomError\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"FATAL\")",
+      "source": "inferred",
+      "verified_lines": 1,
+      "verified_matched": 1,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL \u003c*\u003e error detected in EDRAM bank \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+(?P\u003cs5\u003e(?:correctable|uncorrectable))\\s+error\\s+detected\\s+in\\s+EDRAM\\s+bank\\s+(?P\u003cs6\u003e\\S+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=enum(after \"FATAL\") s6=any(after \"bank\")",
+      "source": "inferred",
+      "verified_lines": 16,
+      "verified_matched": 16,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL \u003c*\u003e error detected in directory \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+(?P\u003cs5\u003e(?:correctable|uncorrectable))\\s+error\\s+detected\\s+in\\s+directory\\s+(?P\u003cs6\u003e\\S+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=enum(after \"FATAL\") s6=any(after \"directory\")",
+      "source": "inferred",
+      "verified_lines": 16,
+      "verified_matched": 16,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL \u003c*\u003e input interrupt \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+(?P\u003cs5\u003e(?:critical|external))\\s+input\\s+interrupt\\s+(?P\u003cs6\u003e[A-Za-z_]+\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=enum(after \"FATAL\") s6=shape(after \"interrupt\")",
+      "source": "inferred",
+      "verified_lines": 101,
+      "verified_matched": 101,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL \u003c*\u003e parity \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+(?P\u003cs5\u003e(?:address|i-cache))\\s+parity\\s+(?P\u003cs6\u003e\\S+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=enum(after \"FATAL\") s6=any(after \"parity\")",
+      "source": "inferred",
+      "verified_lines": 60,
+      "verified_matched": 60,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL \u003c*\u003e purpose registers:",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+(?P\u003cs5\u003e(?:general|special))\\s+purpose\\s+registers:\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=enum(after \"FATAL\")",
+      "source": "inferred",
+      "verified_lines": 60,
+      "verified_matched": 60,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL \u003c*\u003e state \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+(?P\u003cs5\u003e(?:problem|wait))\\s+state\\s+(?P\u003cs6\u003e\\S+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=enum(after \"FATAL\") s6=any(after \"state\")",
+      "source": "inferred",
+      "verified_lines": 101,
+      "verified_matched": 101,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL CHECK_INITIAL_GLOBAL_INTERRUPT_VALUES",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+CHECK_INITIAL_GLOBAL_INTERRUPT_VALUES\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 16,
+      "verified_matched": 16,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL DDR failing address register: \u003c*\u003e \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+DDR\\s+failing\\s+address\\s+register:\\s+(?P\u003cs5\u003e(?:0x)?[0-9a-fA-F]+)\\s+(?P\u003cs6\u003e(?:0x)?[0-9a-fA-F]+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=hex(after \"register:\") s6=hex(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 4,
+      "verified_matched": 4,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL DDR failing data registers: \u003c*\u003e \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+DDR\\s+failing\\s+data\\s+registers:\\s+(?P\u003cs5\u003e(?:0x)?[0-9a-fA-F]+)\\s+(?P\u003cs6\u003e(?:0x)?[0-9a-fA-F]+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=hex(after \"registers:\") s6=hex(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 4,
+      "verified_matched": 4,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL DDR failing info register: \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+DDR\\s+failing\\s+info\\s+register:\\s+(?P\u003cs5\u003e(?:0x)?[0-9a-fA-F]+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=hex(after \"register:\")",
+      "source": "inferred",
+      "verified_lines": 4,
+      "verified_matched": 4,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL DDR machine check register: \u003c*\u003e \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+DDR\\s+machine\\s+check\\s+register:\\s+(?P\u003cs5\u003e(?:0x)?[0-9a-fA-F]+)\\s+(?P\u003cs6\u003e(?:0x)?[0-9a-fA-F]+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=hex(after \"register:\") s6=hex(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 4,
+      "verified_matched": 4,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL Error receiving packet on tree network, expecting type \u003c*\u003e instead of type \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+Error\\s+receiving\\s+packet\\s+on\\s+tree\\s+network,\\s+expecting\\s+type\\s+(?P\u003cs5\u003e-?\\d+)\\s+instead\\s+of\\s+type\\s+(?P\u003cs6\u003e-?\\d+)\\s+(?P\u003cs7\u003e\\([A-Za-z_]+=\\d+[A-Za-z_]+)\\s+(?P\u003cs8\u003e(?:0x)?[0-9a-fA-F]+)\\s+(?P\u003cs9\u003e-?\\d+)\\s+(?P\u003cs10\u003e\\d+\\))\\s+(?P\u003cs11\u003e[A-Za-z_]+\\d+=\\d+[A-Za-z_]+\\d+)\\s+(?P\u003cs12\u003e[A-Za-z_]+\\d+=\\d+)\\s+(?P\u003cs13\u003e[A-Za-z_]+=\\d+)\\s+(?P\u003cs14\u003e[A-Za-z_]+=\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=int(after \"type\") s6=int(after \"type\") s7=shape(after \"\u003c*\u003e\") s8=hex(after \"\u003c*\u003e\") s9=int(after \"\u003c*\u003e\") s10=shape(after \"\u003c*\u003e\") s11=shape(after \"\u003c*\u003e\") s12=shape(after \"\u003c*\u003e\") s13=shape(after \"\u003c*\u003e\") s14=shape(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 1024,
+      "verified_matched": 1024,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL Error sending packet on tree network, packet at address \u003c*\u003e is not aligned",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+:[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+:[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+Error\\s+sending\\s+packet\\s+on\\s+tree\\s+network,\\s+packet\\s+at\\s+address\\s+(?P\u003cs5\u003e-?\\d+)\\s+is\\s+not\\s+aligned\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=int(after \"address\")",
+      "source": "inferred",
+      "verified_lines": 5,
+      "verified_matched": 5,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL Lustre mount FAILED : \u003c*\u003e : block_id : location",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+Lustre\\s+mount\\s+FAILED\\s+:\\s+(?P\u003cs5\u003e[A-Za-z_]+\\d+)\\s+:\\s+block_id\\s+:\\s+location\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \":\")",
+      "source": "inferred",
+      "verified_lines": 1667,
+      "verified_matched": 1667,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL MailboxMonitor::serviceMailboxes() lib_ido_error: \u003c*\u003e BGLERR_IDO_PKT_TIMEOUT connection lost to node/link/service card",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+-[A-Za-z_]+:[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+-[A-Za-z_]+:[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+MailboxMonitor::serviceMailboxes\\(\\)\\s+lib_ido_error:\\s+(?P\u003cs5\u003e-?\\d+)\\s+BGLERR_IDO_PKT_TIMEOUT\\s+connection\\s+lost\\s+to\\s+node/link/service\\s+card\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=int(after \"lib_ido_error:\")",
+      "source": "inferred",
+      "verified_lines": 6,
+      "verified_matched": 6,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL MailboxMonitor::serviceMailboxes() lib_ido_error: \u003c*\u003e socket closed",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+-[A-Za-z_]+:[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+-[A-Za-z_]+:[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+MailboxMonitor::serviceMailboxes\\(\\)\\s+lib_ido_error:\\s+(?P\u003cs5\u003e-?\\d+)\\s+socket\\s+closed\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=int(after \"lib_ido_error:\")",
+      "source": "inferred",
+      "verified_lines": 5,
+      "verified_matched": 5,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL auxiliary \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+auxiliary\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"auxiliary\")",
+      "source": "inferred",
+      "verified_lines": 6,
+      "verified_matched": 6,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL byte ordering \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+byte\\s+ordering\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"ordering\")",
+      "source": "inferred",
+      "verified_lines": 6,
+      "verified_matched": 6,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL capture \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+capture\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\.\\.\\.\\.\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"capture\")",
+      "source": "inferred",
+      "verified_lines": 4,
+      "verified_matched": 4,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL capture first DDR uncorrectable error \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+capture\\s+first\\s+DDR\\s+uncorrectable\\s+error\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"error\")",
+      "source": "inferred",
+      "verified_lines": 4,
+      "verified_matched": 4,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL capture first EDRAM \u003c*\u003e error \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+capture\\s+first\\s+EDRAM\\s+(?P\u003cs5\u003e(?:correctable|parity|uncorrectable))\\s+error\\s+(?P\u003cs6\u003e[A-Za-z_]+\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=enum(after \"EDRAM\") s6=shape(after \"error\")",
+      "source": "inferred",
+      "verified_lines": 12,
+      "verified_matched": 12,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL capture first directory \u003c*\u003e error \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+capture\\s+first\\s+directory\\s+(?P\u003cs5\u003e(?:correctable|uncorrectable))\\s+error\\s+(?P\u003cs6\u003e[A-Za-z_]+\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=enum(after \"directory\") s6=shape(after \"error\")",
+      "source": "inferred",
+      "verified_lines": 8,
+      "verified_matched": 8,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL chip \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+chip\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"chip\")",
+      "source": "inferred",
+      "verified_lines": 4,
+      "verified_matched": 4,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL close EDRAM pages as soon as \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+close\\s+EDRAM\\s+pages\\s+as\\s+soon\\s+as\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"as\")",
+      "source": "inferred",
+      "verified_lines": 4,
+      "verified_matched": 4,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL command manager unit \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+command\\s+manager\\s+unit\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"unit\")",
+      "source": "inferred",
+      "verified_lines": 4,
+      "verified_matched": 4,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL core configuration register: \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+core\\s+configuration\\s+register:\\s+(?P\u003cs5\u003e(?:0x)?[0-9a-fA-F]+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=hex(after \"register:\")",
+      "source": "inferred",
+      "verified_lines": 34,
+      "verified_matched": 34,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL correctable \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+correctable\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"correctable\")",
+      "source": "inferred",
+      "verified_lines": 4,
+      "verified_matched": 4,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL d-cache \u003c*\u003e parity \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+d-cache\\s+(?P\u003cs5\u003e(?:flush|search))\\s+parity\\s+(?P\u003cs6\u003e\\S+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=enum(after \"d-cache\") s6=any(after \"parity\")",
+      "source": "inferred",
+      "verified_lines": 110,
+      "verified_matched": 110,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL data \u003c*\u003e plb \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+data\\s+(?P\u003cs5\u003e(?:read|write))\\s+plb\\s+(?P\u003cs6\u003e\\S+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=enum(after \"data\") s6=any(after \"plb\")",
+      "source": "inferred",
+      "verified_lines": 112,
+      "verified_matched": 112,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL data address \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+data\\s+address\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"address\")",
+      "source": "inferred",
+      "verified_lines": 34,
+      "verified_matched": 34,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL data store interrupt caused by \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+data\\s+store\\s+interrupt\\s+caused\\s+by\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\.\\.\\.\\.\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"by\")",
+      "source": "inferred",
+      "verified_lines": 12,
+      "verified_matched": 12,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL ddr: redundant bit steering failed, sequencer timeout",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+:[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+:[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+ddr:\\s+redundant\\s+bit\\s+steering\\s+failed,\\s+sequencer\\s+timeout\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 1,
+      "verified_matched": 1,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL ddrSize == \u003c*\u003e || ddrSize == \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+:[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+:[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+ddrSize\\s+==\\s+(?P\u003cs5\u003e\\d+\\*\\d+\\*\\d+)\\s+\\|\\|\\s+ddrSize\\s+==\\s+(?P\u003cs6\u003e\\d+\\*\\d+\\*\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"==\") s6=shape(after \"==\")",
+      "source": "inferred",
+      "verified_lines": 1,
+      "verified_matched": 1,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL debug \u003c*\u003e \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+debug\\s+(?P\u003cs5\u003e(?:interrupt|wait))\\s+(?P\u003cs6\u003e\\S+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=enum(after \"debug\") s6=any(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 82,
+      "verified_matched": 82,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL disable \u003c*\u003e \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+disable\\s+(?P\u003cs5\u003e(?:speculative|store|trace))\\s+(?P\u003cs6\u003e\\S+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=enum(after \"disable\") s6=any(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 69,
+      "verified_matched": 69,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL disable all access to cache \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+disable\\s+all\\s+access\\s+to\\s+cache\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"cache\")",
+      "source": "inferred",
+      "verified_lines": 4,
+      "verified_matched": 4,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL disable apu instruction \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+disable\\s+apu\\s+instruction\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\.\\.\\.\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"instruction\")",
+      "source": "inferred",
+      "verified_lines": 33,
+      "verified_matched": 33,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL disable flagging of DDR UE's as major internal \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+disable\\s+flagging\\s+of\\s+DDR\\s+UE's\\s+as\\s+major\\s+internal\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"internal\")",
+      "source": "inferred",
+      "verified_lines": 4,
+      "verified_matched": 4,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL disable write lines \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+disable\\s+write\\s+lines\\s+(?P\u003cs5\u003e\\d+:\\d+\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"lines\")",
+      "source": "inferred",
+      "verified_lines": 4,
+      "verified_matched": 4,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL exception syndrome register: \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+exception\\s+syndrome\\s+register:\\s+(?P\u003cs5\u003e(?:0x)?[0-9a-fA-F]+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=hex(after \"register:\")",
+      "source": "inferred",
+      "verified_lines": 6,
+      "verified_matched": 6,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL external input interrupt \u003c*\u003e \u003c*\u003e torus sender \u003c*\u003e retransmission error was corrected",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+external\\s+input\\s+interrupt\\s+(?P\u003cs5\u003e\\([A-Za-z_]+=\\d+[A-Za-z_]+\\d+)\\s+(?P\u003cs6\u003e[A-Za-z0-9_]+=[A-Za-z0-9_]+\\):)\\s+torus\\s+sender\\s+(?P\u003cs7\u003e\\S+)\\s+retransmission\\s+error\\s+was\\s+corrected\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"interrupt\") s6=shape(after \"\u003c*\u003e\") s7=any(after \"sender\")",
+      "source": "inferred",
+      "verified_lines": 12,
+      "verified_matched": 12,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL floating point \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+floating\\s+point\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"point\")",
+      "source": "inferred",
+      "verified_lines": 6,
+      "verified_matched": 6,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL floating point instr. \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+floating\\s+point\\s+instr\\.\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"instr.\")",
+      "source": "inferred",
+      "verified_lines": 48,
+      "verified_matched": 48,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL floating point unavailable interrupt",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+:[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+:[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+floating\\s+point\\s+unavailable\\s+interrupt\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 2,
+      "verified_matched": 2,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL floating pt ex mode \u003c*\u003e \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+floating\\s+pt\\s+ex\\s+mode\\s+(?P\u003cs5\u003e-?\\d+)\\s+(?P\u003cs6\u003e[A-Za-z_]+\\.\\.\\.\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=int(after \"mode\") s6=shape(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 85,
+      "verified_matched": 85,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL force load/store \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+force\\s+load/store\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"load/store\")",
+      "source": "inferred",
+      "verified_lines": 31,
+      "verified_matched": 31,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL guaranteed \u003c*\u003e cache block \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+guaranteed\\s+(?P\u003cs5\u003e(?:data|instruction))\\s+cache\\s+block\\s+(?P\u003cs6\u003e\\S+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=enum(after \"guaranteed\") s6=any(after \"block\")",
+      "source": "inferred",
+      "verified_lines": 62,
+      "verified_matched": 62,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL icache prefetch \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+icache\\s+prefetch\\s+(?P\u003cs5\u003e\\S+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=any(after \"prefetch\")",
+      "source": "inferred",
+      "verified_lines": 61,
+      "verified_matched": 61,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL imprecise machine \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+imprecise\\s+machine\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"machine\")",
+      "source": "inferred",
+      "verified_lines": 52,
+      "verified_matched": 52,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL instruction \u003c*\u003e \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+instruction\\s+(?P\u003cs5\u003e(?:address|address:|plb))\\s+(?P\u003cs6\u003e\\S+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=enum(after \"instruction\") s6=any(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 155,
+      "verified_matched": 155,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL interrupt \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+interrupt\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"interrupt\")",
+      "source": "inferred",
+      "verified_lines": 8,
+      "verified_matched": 8,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL kernel panic",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+kernel\\s+panic\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 4,
+      "verified_matched": 4,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL machine \u003c*\u003e \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+machine\\s+(?P\u003cs5\u003e(?:check|check:))\\s+(?P\u003cs6\u003e\\S+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=enum(after \"machine\") s6=any(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 8,
+      "verified_matched": 8,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL machine check \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+machine\\s+check\\s+(?P\u003cs5\u003e\\S+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=any(after \"check\")",
+      "source": "inferred",
+      "verified_lines": 83,
+      "verified_matched": 83,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL machine check interrupt \u003c*\u003e \u003c*\u003e dcache unit data parity error",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+machine\\s+check\\s+interrupt\\s+(?P\u003cs5\u003e\\([A-Za-z_]+=\\d+[A-Za-z_]+\\d+[A-Za-z_]+\\):)\\s+(?P\u003cs6\u003e[A-Za-z_]+\\d+)\\s+dcache\\s+unit\\s+data\\s+parity\\s+error\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"interrupt\") s6=shape(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 13,
+      "verified_matched": 13,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL machine check interrupt \u003c*\u003e \u003c*\u003e major internal error",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+machine\\s+check\\s+interrupt\\s+(?P\u003cs5\u003e\\([A-Za-z_]+=\\d+[A-Za-z_]+\\d+\\):)\\s+(?P\u003cs6\u003e[A-Za-z_]+\\d+)\\s+major\\s+internal\\s+error\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"interrupt\") s6=shape(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 10,
+      "verified_matched": 10,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL machine check status register: \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+machine\\s+check\\s+status\\s+register:\\s+(?P\u003cs5\u003e(?:0x)?[0-9a-fA-F]+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=hex(after \"register:\")",
+      "source": "inferred",
+      "verified_lines": 52,
+      "verified_matched": 52,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL machine state register: \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+machine\\s+state\\s+register:\\s+(?P\u003cs5\u003e(?:0x)?[0-9a-fA-F]+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=hex(after \"register:\")",
+      "source": "inferred",
+      "verified_lines": 53,
+      "verified_matched": 53,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL max number of outstanding \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+max\\s+number\\s+of\\s+outstanding\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"outstanding\")",
+      "source": "inferred",
+      "verified_lines": 4,
+      "verified_matched": 4,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL memory and bus \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+memory\\s+and\\s+bus\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"bus\")",
+      "source": "inferred",
+      "verified_lines": 4,
+      "verified_matched": 4,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL memory manager / command manager address \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+memory\\s+manager\\s+/\\s+command\\s+manager\\s+address\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"address\")",
+      "source": "inferred",
+      "verified_lines": 4,
+      "verified_matched": 4,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL memory manager \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+memory\\s+manager\\s+(?P\u003cs5\u003e\\S+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=any(after \"manager\")",
+      "source": "inferred",
+      "verified_lines": 8,
+      "verified_matched": 8,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL memory manager \u003c*\u003e \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+memory\\s+manager\\s+(?P\u003cs5\u003e(?:address|refresh|strobe|uncorrectable))\\s+(?P\u003cs6\u003e\\S+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=enum(after \"manager\") s6=any(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 16,
+      "verified_matched": 16,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL memory manager \u003c*\u003e buffer \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+memory\\s+manager\\s+(?P\u003cs5\u003e(?:RMW|store))\\s+buffer\\s+(?P\u003cs6\u003e\\S+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=enum(after \"manager\") s6=any(after \"buffer\")",
+      "source": "inferred",
+      "verified_lines": 8,
+      "verified_matched": 8,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL memory manager address parity \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+memory\\s+manager\\s+address\\s+parity\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"parity\")",
+      "source": "inferred",
+      "verified_lines": 4,
+      "verified_matched": 4,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL memory manager refresh counter \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+memory\\s+manager\\s+refresh\\s+counter\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"counter\")",
+      "source": "inferred",
+      "verified_lines": 4,
+      "verified_matched": 4,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL no ethernet link",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+no\\s+ethernet\\s+link\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 3,
+      "verified_matched": 3,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL number of correctable errors detected in \u003c*\u003e \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+number\\s+of\\s+correctable\\s+errors\\s+detected\\s+in\\s+(?P\u003cs5\u003e[A-Za-z_]+\\d+)\\s+(?P\u003cs6\u003e\\S+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"in\") s6=any(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 8,
+      "verified_matched": 8,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL number of lines with parity errors written to \u003c*\u003e \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+number\\s+of\\s+lines\\s+with\\s+parity\\s+errors\\s+written\\s+to\\s+(?P\u003cs5\u003e[A-Za-z_]+\\d+)\\s+(?P\u003cs6\u003e[A-Za-z_]+\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"to\") s6=shape(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 4,
+      "verified_matched": 4,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL parity error in \u003c*\u003e \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+parity\\s+error\\s+in\\s+(?P\u003cs5\u003e(?:bank|write))\\s+(?P\u003cs6\u003e\\S+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=enum(after \"in\") s6=any(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 12,
+      "verified_matched": 12,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL parity error in read queue \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+parity\\s+error\\s+in\\s+read\\s+queue\\s+(?P\u003cs5\u003e\\S+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=any(after \"queue\")",
+      "source": "inferred",
+      "verified_lines": 12,
+      "verified_matched": 12,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL prefetch depth for \u003c*\u003e \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+prefetch\\s+depth\\s+for\\s+(?P\u003cs5\u003e(?:PLB|core))\\s+(?P\u003cs6\u003e\\S+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=enum(after \"for\") s6=any(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 12,
+      "verified_matched": 12,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL program",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+:[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+:[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+program\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 1,
+      "verified_matched": 1,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL program interrupt",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+:[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+:[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+program\\s+interrupt\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 3,
+      "verified_matched": 3,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL program interrupt: \u003c*\u003e \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+program\\s+interrupt:\\s+(?P\u003cs5\u003e(?:fp|illegal|imprecise|privileged|trap|unimplemented))\\s+(?P\u003cs6\u003e\\S+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=enum(after \"interrupt:\") s6=any(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 36,
+      "verified_matched": 36,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL program interrupt: fp cr \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+program\\s+interrupt:\\s+fp\\s+cr\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"cr\")",
+      "source": "inferred",
+      "verified_lines": 6,
+      "verified_matched": 6,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL program interrupt: fp cr field \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+program\\s+interrupt:\\s+fp\\s+cr\\s+field\\s+(?P\u003cs5\u003e\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"field\")",
+      "source": "inferred",
+      "verified_lines": 6,
+      "verified_matched": 6,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL qw \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+qw\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"qw\")",
+      "source": "inferred",
+      "verified_lines": 4,
+      "verified_matched": 4,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL regctl scancom \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+regctl\\s+scancom\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"scancom\")",
+      "source": "inferred",
+      "verified_lines": 4,
+      "verified_matched": 4,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL rts assertion failed: `personality-\u003eversion == BGLPERSONALITY_VERSION' in `void start()' at \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+:[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+:[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+rts\\s+assertion\\s+failed:\\s+`personality-\u003eversion\\s+==\\s+BGLPERSONALITY_VERSION'\\s+in\\s+`void\\s+start\\(\\)'\\s+at\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.[A-Za-z_]+:\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"at\")",
+      "source": "inferred",
+      "verified_lines": 2,
+      "verified_matched": 2,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL rts internal error",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+:[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+:[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+rts\\s+internal\\s+error\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 4,
+      "verified_matched": 4,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL rts panic! - stopping execution",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+rts\\s+panic!\\s+-\\s+stopping\\s+execution\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 45,
+      "verified_matched": 45,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL rts: kernel terminated for reason \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+rts:\\s+kernel\\s+terminated\\s+for\\s+reason\\s+(?P\u003cs5\u003e-?\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=int(after \"reason\")",
+      "source": "inferred",
+      "verified_lines": 1031,
+      "verified_matched": 1031,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL size of DDR we are \u003c*\u003e \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+size\\s+of\\s+DDR\\s+we\\s+are\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\d+)\\s+(?P\u003cs6\u003e\\(\\d+[A-Za-z_]+\\))\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"are\") s6=shape(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 4,
+      "verified_matched": 4,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL size of scratchpad portion of \u003c*\u003e \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+size\\s+of\\s+scratchpad\\s+portion\\s+of\\s+(?P\u003cs5\u003e[A-Za-z_]+\\d+\\.\\.\\.\\.\\.\\.\\.\\.\\.\\d+)\\s+(?P\u003cs6\u003e\\(\\d+[A-Za-z_]+\\))\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"of\") s6=shape(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 4,
+      "verified_matched": 4,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL start \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+start\\s+(?P\u003cs5\u003e\\S+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=any(after \"start\")",
+      "source": "inferred",
+      "verified_lines": 16,
+      "verified_matched": 16,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL state \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+state\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"state\")",
+      "source": "inferred",
+      "verified_lines": 4,
+      "verified_matched": 4,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL store \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+store\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"store\")",
+      "source": "inferred",
+      "verified_lines": 5,
+      "verified_matched": 5,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL tlb \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+tlb\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"tlb\")",
+      "source": "inferred",
+      "verified_lines": 56,
+      "verified_matched": 56,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL turn on hidden \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+turn\\s+on\\s+hidden\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"hidden\")",
+      "source": "inferred",
+      "verified_lines": 4,
+      "verified_matched": 4,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL uncorrectable \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+uncorrectable\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"uncorrectable\")",
+      "source": "inferred",
+      "verified_lines": 4,
+      "verified_matched": 4,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL uncorrectable error detected in external \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+uncorrectable\\s+error\\s+detected\\s+in\\s+external\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"external\")",
+      "source": "inferred",
+      "verified_lines": 4,
+      "verified_matched": 4,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL FATAL write buffer commit \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+FATAL\\s+write\\s+buffer\\s+commit\\s+(?P\u003cs5\u003e[A-Za-z_]+\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"commit\")",
+      "source": "inferred",
+      "verified_lines": 4,
+      "verified_matched": 4,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL INFO \u003c*\u003e \u003c*\u003e \u003c*\u003e error(s) (dcr \u003c*\u003e detected and corrected",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+INFO\\s+(?P\u003cs5\u003e-?\\d+)\\s+(?P\u003cs6\u003e[A-Za-z0-9_]+)\\s+(?P\u003cs7\u003e(?:EDRAM|directory|non-crc))\\s+error\\(s\\)\\s+\\(dcr\\s+(?P\u003cs8\u003e[A-Za-z0-9_]+\\))\\s+detected\\s+and\\s+corrected\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=int(after \"INFO\") s6=shape(after \"\u003c*\u003e\") s7=enum(after \"\u003c*\u003e\") s8=shape(after \"(dcr\")",
+      "source": "inferred",
+      "verified_lines": 875,
+      "verified_matched": 875,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL INFO \u003c*\u003e correctable errors exceeds threshold (iar \u003c*\u003e lr \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+-[A-Za-z_]+:[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+-[A-Za-z_]+:[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+RAS\\s+KERNEL\\s+INFO\\s+(?P\u003cs5\u003e[A-Za-z_]+\\d+)\\s+correctable\\s+errors\\s+exceeds\\s+threshold\\s+\\(iar\\s+(?P\u003cs6\u003e(?:0x)?[0-9a-fA-F]+)\\s+lr\\s+(?P\u003cs7\u003e[A-Za-z0-9_]+\\))\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"INFO\") s6=hex(after \"(iar\") s7=shape(after \"lr\")",
+      "source": "inferred",
+      "verified_lines": 5,
+      "verified_matched": 5,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL INFO \u003c*\u003e ddr errors(s) detected and corrected on rank \u003c*\u003e symbol \u003c*\u003e bit \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+INFO\\s+(?P\u003cs5\u003e-?\\d+)\\s+ddr\\s+errors\\(s\\)\\s+detected\\s+and\\s+corrected\\s+on\\s+rank\\s+(?P\u003cs6\u003e\\d+,)\\s+symbol\\s+(?P\u003cs7\u003e\\d+,)\\s+bit\\s+(?P\u003cs8\u003e-?\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=int(after \"INFO\") s6=shape(after \"rank\") s7=shape(after \"symbol\") s8=int(after \"bit\")",
+      "source": "inferred",
+      "verified_lines": 8894,
+      "verified_matched": 8894,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL INFO \u003c*\u003e torus \u003c*\u003e sram \u003c*\u003e error(s) (dcr \u003c*\u003e detected and corrected",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+INFO\\s+(?P\u003cs5\u003e-?\\d+)\\s+torus\\s+(?P\u003cs6\u003e(?:processor|receiver))\\s+sram\\s+(?P\u003cs7\u003e(?:ecc|reception))\\s+error\\(s\\)\\s+\\(dcr\\s+(?P\u003cs8\u003e[A-Za-z0-9_]+\\))\\s+detected\\s+and\\s+corrected\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=int(after \"INFO\") s6=enum(after \"torus\") s7=enum(after \"sram\") s8=shape(after \"(dcr\")",
+      "source": "inferred",
+      "verified_lines": 18,
+      "verified_matched": 18,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL INFO \u003c*\u003e torus receiver \u003c*\u003e input pipe error(s) (dcr \u003c*\u003e detected and corrected",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+INFO\\s+(?P\u003cs5\u003e-?\\d+)\\s+torus\\s+receiver\\s+(?P\u003cs6\u003e(?:x-|x\\+|y-|y\\+|z-|z\\+))\\s+input\\s+pipe\\s+error\\(s\\)\\s+\\(dcr\\s+(?P\u003cs7\u003e[A-Za-z0-9_]+\\))\\s+detected\\s+and\\s+corrected\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=int(after \"INFO\") s6=enum(after \"receiver\") s7=shape(after \"(dcr\")",
+      "source": "inferred",
+      "verified_lines": 1727,
+      "verified_matched": 1727,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL INFO \u003c*\u003e torus sender \u003c*\u003e retransmission error(s) (dcr \u003c*\u003e detected and corrected",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+INFO\\s+(?P\u003cs5\u003e-?\\d+)\\s+torus\\s+sender\\s+(?P\u003cs6\u003e(?:x-|x\\+|y-|y\\+|z-|z\\+))\\s+retransmission\\s+error\\(s\\)\\s+\\(dcr\\s+(?P\u003cs7\u003e\\d+[A-Za-z_]+\\d+[A-Za-z_]+\\d+\\))\\s+detected\\s+and\\s+corrected\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=int(after \"INFO\") s6=enum(after \"sender\") s7=shape(after \"(dcr\")",
+      "source": "inferred",
+      "verified_lines": 202,
+      "verified_matched": 202,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL INFO \u003c*\u003e tree receiver \u003c*\u003e in re-synch state event(s) (dcr \u003c*\u003e detected",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+INFO\\s+(?P\u003cs5\u003e-?\\d+)\\s+tree\\s+receiver\\s+(?P\u003cs6\u003e-?\\d+)\\s+in\\s+re-synch\\s+state\\s+event\\(s\\)\\s+\\(dcr\\s+(?P\u003cs7\u003e[A-Za-z0-9_]+\\))\\s+detected\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=int(after \"INFO\") s6=int(after \"receiver\") s7=shape(after \"(dcr\")",
+      "source": "inferred",
+      "verified_lines": 1565,
+      "verified_matched": 1565,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL INFO CE sym \u003c*\u003e at \u003c*\u003e mask \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+INFO\\s+CE\\s+sym\\s+(?P\u003cs5\u003e\\d+,)\\s+at\\s+(?P\u003cs6\u003e[A-Za-z0-9_]+,)\\s+mask\\s+(?P\u003cs7\u003e(?:0x)?[0-9a-fA-F]+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"sym\") s6=shape(after \"at\") s7=hex(after \"mask\")",
+      "source": "inferred",
+      "verified_lines": 36931,
+      "verified_matched": 36931,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL INFO ciod: generated \u003c*\u003e core files for program \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+INFO\\s+ciod:\\s+generated\\s+(?P\u003cs5\u003e-?\\d+)\\s+core\\s+files\\s+for\\s+program\\s+(?P\u003cs6\u003e\\S+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=int(after \"generated\") s6=any(after \"program\")",
+      "source": "inferred",
+      "verified_lines": 13883,
+      "verified_matched": 13883,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL INFO ciod: pollControlDescriptors: Detected the debugger died.",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+INFO\\s+ciod:\\s+pollControlDescriptors:\\s+Detected\\s+the\\s+debugger\\s+died\\.\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 67,
+      "verified_matched": 67,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL INFO critical input interrupt \u003c*\u003e \u003c*\u003e warning for \u003c*\u003e \u003c*\u003e wire",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+INFO\\s+critical\\s+input\\s+interrupt\\s+(?P\u003cs5\u003e\\([A-Za-z_]+=\\d+[A-Za-z_]+\\d+[A-Za-z_]+)\\s+(?P\u003cs6\u003e[A-Za-z0-9_]+=[A-Za-z0-9_]+\\):)\\s+warning\\s+for\\s+(?P\u003cs7\u003e(?:torus|tree))\\s+(?P\u003cs8\u003e\\S+)\\s+wire\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"interrupt\") s6=shape(after \"\u003c*\u003e\") s7=enum(after \"for\") s8=any(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 5235,
+      "verified_matched": 5235,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL INFO data cache \u003c*\u003e parity error detected. attempting to correct",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003eR\\d+-M\\d+-N[0-9A-F]-[A-Z]:J\\d+-U\\d+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003eR\\d+-M\\d+-N[0-9A-F]-[A-Z]:J\\d+-U\\d+)\\s+RAS\\s+KERNEL\\s+INFO\\s+data\\s+cache\\s+(?P\u003cs5\u003e(?:flush|search))\\s+parity\\s+error\\s+detected\\.\\s+attempting\\s+to\\s+correct\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=claude(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=claude(after \"\u003c*\u003e\") s5=enum(after \"cache\")",
+      "source": "claude",
+      "model": "claude-opus-5-5",
+      "verified_lines": 13929,
+      "verified_matched": 13929,
+      "updated": "2026-12-09T23:27:36Z",
+      "note": "set via regex-set; replaced fallback slots s2,s4"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL INFO ddr: Unable to steer \u003c*\u003e \u003c*\u003e - rank is already steering symbol \u003c*\u003e Due to multiple symbols being over the correctable error threshold, consider replacing the card",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+INFO\\s+ddr:\\s+Unable\\s+to\\s+steer\\s+(?P\u003cs5\u003e[A-Za-z_]+=\\d+,)\\s+(?P\u003cs6\u003e[A-Za-z_]+=\\d+)\\s+-\\s+rank\\s+is\\s+already\\s+steering\\s+symbol\\s+(?P\u003cs7\u003e\\d+\\.)\\s+Due\\s+to\\s+multiple\\s+symbols\\s+being\\s+over\\s+the\\s+correctable\\s+error\\s+threshold,\\s+consider\\s+replacing\\s+the\\s+card\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"steer\") s6=shape(after \"\u003c*\u003e\") s7=shape(after \"symbol\")",
+      "source": "inferred",
+      "verified_lines": 44,
+      "verified_matched": 44,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL INFO ddr: activating redundant bit steering for next allocation: \u003c*\u003e \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+INFO\\s+ddr:\\s+activating\\s+redundant\\s+bit\\s+steering\\s+for\\s+next\\s+allocation:\\s+(?P\u003cs5\u003e[A-Za-z_]+=\\d+)\\s+(?P\u003cs6\u003e[A-Za-z_]+=\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"allocation:\") s6=shape(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 8,
+      "verified_matched": 8,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL INFO ddr: activating redundant bit steering: \u003c*\u003e \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+INFO\\s+ddr:\\s+activating\\s+redundant\\s+bit\\s+steering:\\s+(?P\u003cs5\u003e[A-Za-z_]+=\\d+)\\s+(?P\u003cs6\u003e[A-Za-z_]+=\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"steering:\") s6=shape(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 402,
+      "verified_matched": 402,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL INFO external input interrupt \u003c*\u003e \u003c*\u003e number of corrected SRAM errors has exceeded threshold",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+INFO\\s+external\\s+input\\s+interrupt\\s+(?P\u003cs5\u003e\\([A-Za-z_]+=\\d+[A-Za-z_]+\\d+)\\s+(?P\u003cs6\u003e[A-Za-z_]+=\\d+[A-Za-z_]+\\d+\\):)\\s+number\\s+of\\s+corrected\\s+SRAM\\s+errors\\s+has\\s+exceeded\\s+threshold\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"interrupt\") s6=shape(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 23,
+      "verified_matched": 23,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL INFO instruction cache parity error corrected",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+INFO\\s+instruction\\s+cache\\s+parity\\s+error\\s+corrected\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 382,
+      "verified_matched": 382,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL INFO shutdown complete",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+INFO\\s+shutdown\\s+complete\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 48,
+      "verified_matched": 48,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL INFO suppressing further interrupts of same type",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+INFO\\s+suppressing\\s+further\\s+interrupts\\s+of\\s+same\\s+type\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 5256,
+      "verified_matched": 5256,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS KERNEL INFO total of \u003c*\u003e ddr error(s) detected and corrected",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s+RAS\\s+KERNEL\\s+INFO\\s+total\\s+of\\s+(?P\u003cs5\u003e-?\\d+)\\s+ddr\\s+error\\(s\\)\\s+detected\\s+and\\s+corrected\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=int(after \"of\")",
+      "source": "inferred",
+      "verified_lines": 6856,
+      "verified_matched": 6856,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS LINKCARD FATAL MidplaneSwitchController::parityAlignment() pap failed: \u003c*\u003e status=ffffffff \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+)\\s+RAS\\s+LINKCARD\\s+FATAL\\s+MidplaneSwitchController::parityAlignment\\(\\)\\s+pap\\s+failed:\\s+(?P\u003cs5\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+,)\\s+status=ffffffff\\s+(?P\u003cs6\u003e(?:0x)?[0-9a-fA-F]+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"failed:\") s6=hex(after \"status=ffffffff\")",
+      "source": "inferred",
+      "verified_lines": 2,
+      "verified_matched": 2,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e RAS MMCS FATAL \u003c*\u003e major internal error",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs2\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+-[A-Za-z_]+:[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+(?P\u003cs3\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+(?P\u003cs4\u003e[A-Za-z_]+\\d+-[A-Za-z_]+\\d+-[A-Za-z_]+-[A-Za-z_]+:[A-Za-z_]+\\d+-[A-Za-z_]+\\d+)\\s+RAS\\s+MMCS\\s+FATAL\\s+(?P\u003cs5\u003e[A-Za-z_]+\\d+)\\s+major\\s+internal\\s+error\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=shape(after \"\u003c*\u003e\") s3=datetime(after \"\u003c*\u003e\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"FATAL\")",
+      "source": "inferred",
+      "verified_lines": 1,
+      "verified_matched": 1,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e NULL \u003c*\u003e NULL RAS BGLMASTER INFO BGLMaster has been started: ./BGLMaster --consoleip \u003c*\u003e --consoleport \u003c*\u003e --configfile bglmaster.init --autorestart y",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+NULL\\s+(?P\u003cs2\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+NULL\\s+RAS\\s+BGLMASTER\\s+INFO\\s+BGLMaster\\s+has\\s+been\\s+started:\\s+\\./BGLMaster\\s+--consoleip\\s+(?P\u003cs3\u003e\\d{1,3}(?:\\.\\d{1,3}){3})\\s+--consoleport\\s+(?P\u003cs4\u003e-?\\d+)\\s+--configfile\\s+bglmaster\\.init\\s+--autorestart\\s+y\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=datetime(after \"NULL\") s3=ipv4(after \"--consoleip\") s4=int(after \"--consoleport\")",
+      "source": "inferred",
+      "verified_lines": 21,
+      "verified_matched": 21,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e NULL \u003c*\u003e NULL RAS KERNEL FATAL Power deactivated: \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+NULL\\s+(?P\u003cs2\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+NULL\\s+RAS\\s+KERNEL\\s+FATAL\\s+Power\\s+deactivated:\\s+(?P\u003cs3\u003e[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=datetime(after \"NULL\") s3=shape(after \"deactivated:\")",
+      "source": "inferred",
+      "verified_lines": 48,
+      "verified_matched": 48,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e NULL \u003c*\u003e NULL RAS MMCS ERROR Ido packet timeout",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+NULL\\s+(?P\u003cs2\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+NULL\\s+RAS\\s+MMCS\\s+ERROR\\s+Ido\\s+packet\\s+timeout\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=datetime(after \"NULL\")",
+      "source": "inferred",
+      "verified_lines": 8,
+      "verified_matched": 8,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e NULL \u003c*\u003e NULL RAS MMCS INFO ciodb has been restarted.",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+NULL\\s+(?P\u003cs2\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+NULL\\s+RAS\\s+MMCS\\s+INFO\\s+ciodb\\s+has\\s+been\\s+restarted\\.\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=datetime(after \"NULL\")",
+      "source": "inferred",
+      "verified_lines": 21,
+      "verified_matched": 21,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e NULL \u003c*\u003e NULL RAS MMCS INFO idoproxydb has been started: $Name: \u003c*\u003e $ Input parameters: -enableflush -loguserinfo db.properties \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+NULL\\s+(?P\u003cs2\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+NULL\\s+RAS\\s+MMCS\\s+INFO\\s+idoproxydb\\s+has\\s+been\\s+started:\\s+\\$Name:\\s+(?P\u003cs3\u003e[A-Za-z_]+\\d+[A-Za-z_]+\\d+[A-Za-z_]+\\d+[A-Za-z_]+\\d+[A-Za-z_]+\\d+)\\s+\\$\\s+Input\\s+parameters:\\s+-enableflush\\s+-loguserinfo\\s+db\\.properties\\s+(?P\u003cs4\u003e[A-Za-z_]+\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=datetime(after \"NULL\") s3=shape(after \"$Name:\") s4=shape(after \"db.properties\")",
+      "source": "inferred",
+      "verified_lines": 21,
+      "verified_matched": 21,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e NULL \u003c*\u003e NULL RAS MMCS INFO mmcs_db_server has been started: ./mmcs_db_server --useDatabase BGL --dbproperties serverdb.properties --iolog /bgl/BlueLight/logs/BGL --reconnect-blocks all --shutdown-timeout \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+NULL\\s+(?P\u003cs2\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+NULL\\s+RAS\\s+MMCS\\s+INFO\\s+mmcs_db_server\\s+has\\s+been\\s+started:\\s+\\./mmcs_db_server\\s+--useDatabase\\s+BGL\\s+--dbproperties\\s+serverdb\\.properties\\s+--iolog\\s+/bgl/BlueLight/logs/BGL\\s+--reconnect-blocks\\s+all\\s+--shutdown-timeout\\s+(?P\u003cs3\u003e-?\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=datetime(after \"NULL\") s3=int(after \"--shutdown-timeout\")",
+      "source": "inferred",
+      "verified_lines": 22,
+      "verified_matched": 22,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e UNKNOWN_LOCATION \u003c*\u003e UNKNOWN_LOCATION NULL CMCS INFO Controlling BG/L rows [ \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e ]",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+UNKNOWN_LOCATION\\s+(?P\u003cs2\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+UNKNOWN_LOCATION\\s+NULL\\s+CMCS\\s+INFO\\s+Controlling\\s+BG/L\\s+rows\\s+\\[\\s+(?P\u003cs3\u003e-?\\d+)\\s+(?P\u003cs4\u003e-?\\d+)\\s+(?P\u003cs5\u003e-?\\d+)\\s+(?P\u003cs6\u003e-?\\d+)\\s+(?P\u003cs7\u003e-?\\d+)\\s+(?P\u003cs8\u003e-?\\d+)\\s+(?P\u003cs9\u003e-?\\d+)\\s+(?P\u003cs10\u003e-?\\d+)\\s+\\]\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=datetime(after \"UNKNOWN_LOCATION\") s3=int(after \"[\") s4=int(after \"\u003c*\u003e\") s5=int(after \"\u003c*\u003e\") s6=int(after \"\u003c*\u003e\") s7=int(after \"\u003c*\u003e\") s8=int(after \"\u003c*\u003e\") s9=int(after \"\u003c*\u003e\") s10=int(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 6,
+      "verified_matched": 6,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e UNKNOWN_LOCATION \u003c*\u003e UNKNOWN_LOCATION NULL CMCS INFO Running as background command",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+UNKNOWN_LOCATION\\s+(?P\u003cs2\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+UNKNOWN_LOCATION\\s+NULL\\s+CMCS\\s+INFO\\s+Running\\s+as\\s+background\\s+command\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=datetime(after \"UNKNOWN_LOCATION\")",
+      "source": "inferred",
+      "verified_lines": 6,
+      "verified_matched": 6,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e UNKNOWN_LOCATION \u003c*\u003e UNKNOWN_LOCATION NULL CMCS INFO Starting SystemController",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+UNKNOWN_LOCATION\\s+(?P\u003cs2\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+UNKNOWN_LOCATION\\s+NULL\\s+CMCS\\s+INFO\\s+Starting\\s+SystemController\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=datetime(after \"UNKNOWN_LOCATION\")",
+      "source": "inferred",
+      "verified_lines": 6,
+      "verified_matched": 6,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e UNKNOWN_LOCATION \u003c*\u003e UNKNOWN_LOCATION NULL DISCOVERY INFO Ido chip status changed: \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e status=M \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e PDT \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+UNKNOWN_LOCATION\\s+(?P\u003cs2\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+UNKNOWN_LOCATION\\s+NULL\\s+DISCOVERY\\s+INFO\\s+Ido\\s+chip\\s+status\\s+changed:\\s+(?P\u003cs3\u003e[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+)\\s+(?P\u003cs4\u003e[A-Za-z_]+=\\d+\\.\\d+\\.\\d+\\.\\d+)\\s+(?P\u003cs5\u003e[A-Za-z_]+=\\d+)\\s+(?P\u003cs6\u003e[A-Za-z_]+=\\d+)\\s+status=M\\s+(?P\u003cs7\u003e[A-Za-z_]+)\\s+(?P\u003cs8\u003e(?:Oct|Sep))\\s+(?P\u003cs9\u003e-?\\d+)\\s+(?P\u003cs10\u003e\\d+:\\d+:\\d+)\\s+PDT\\s+(?P\u003cs11\u003e-?\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=datetime(after \"UNKNOWN_LOCATION\") s3=shape(after \"changed:\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"\u003c*\u003e\") s6=shape(after \"\u003c*\u003e\") s7=shape(after \"status=M\") s8=enum(after \"\u003c*\u003e\") s9=int(after \"\u003c*\u003e\") s10=shape(after \"\u003c*\u003e\") s11=int(after \"PDT\")",
+      "source": "inferred",
+      "verified_lines": 11,
+      "verified_matched": 11,
+      "updated": "2026-12-09T23:28:09Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e UNKNOWN_LOCATION \u003c*\u003e UNKNOWN_LOCATION NULL DISCOVERY INFO New ido chip inserted into the database: \u003c*\u003e \u003c*\u003e \u003c*\u003e \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+UNKNOWN_LOCATION\\s+(?P\u003cs2\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+UNKNOWN_LOCATION\\s+NULL\\s+DISCOVERY\\s+INFO\\s+New\\s+ido\\s+chip\\s+inserted\\s+into\\s+the\\s+database:\\s+(?P\u003cs3\u003e[A-Za-z_]+:[A-Za-z_]+\\d+:\\d+[A-Za-z_]+:\\d+:[A-Za-z_]+\\d+:\\d+:\\d+:\\d+[A-Za-z_]+:\\d+:[A-Za-z_]+\\d+:\\d+[A-Za-z_]+:\\d+)\\s+(?P\u003cs4\u003e[A-Za-z_]+=\\d+\\.\\d+\\.\\d+\\.\\d+)\\s+(?P\u003cs5\u003e[A-Za-z_]+=\\d+)\\s+(?P\u003cs6\u003e[A-Za-z_]+=\\d+)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=datetime(after \"UNKNOWN_LOCATION\") s3=shape(after \"database:\") s4=shape(after \"\u003c*\u003e\") s5=shape(after \"\u003c*\u003e\") s6=shape(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 1,
+      "verified_matched": 1,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e UNKNOWN_LOCATION \u003c*\u003e UNKNOWN_LOCATION NULL DISCOVERY SEVERE \u003c*\u003e \u003c*\u003e Status(A)",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+UNKNOWN_LOCATION\\s+(?P\u003cs2\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+UNKNOWN_LOCATION\\s+NULL\\s+DISCOVERY\\s+SEVERE\\s+(?P\u003cs3\u003e[A-Za-z0-9_]+\\([A-Za-z0-9_]+\\))\\s+(?P\u003cs4\u003e[A-Za-z_]+\\(\\d+\\.\\d+\\.\\d+\\.\\d+\\))\\s+Status\\(A\\)\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=datetime(after \"UNKNOWN_LOCATION\") s3=shape(after \"SEVERE\") s4=shape(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 16,
+      "verified_matched": 16,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e UNKNOWN_LOCATION \u003c*\u003e UNKNOWN_LOCATION NULL DISCOVERY SEVERE BglIdoChip table has \u003c*\u003e IDOs with the same IP address \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+UNKNOWN_LOCATION\\s+(?P\u003cs2\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+UNKNOWN_LOCATION\\s+NULL\\s+DISCOVERY\\s+SEVERE\\s+BglIdoChip\\s+table\\s+has\\s+(?P\u003cs3\u003e-?\\d+)\\s+IDOs\\s+with\\s+the\\s+same\\s+IP\\s+address\\s+(?P\u003cs4\u003e\\(\\d+\\.\\d+\\.\\d+\\.\\d+\\))\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=datetime(after \"UNKNOWN_LOCATION\") s3=int(after \"has\") s4=shape(after \"address\")",
+      "source": "inferred",
+      "verified_lines": 1,
+      "verified_matched": 1,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e UNKNOWN_LOCATION \u003c*\u003e UNKNOWN_LOCATION NULL DISCOVERY SEVERE Error getting detailed hw info for node, caught java.io.IOException: Problems with the chip, clear all resets",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+UNKNOWN_LOCATION\\s+(?P\u003cs2\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+UNKNOWN_LOCATION\\s+NULL\\s+DISCOVERY\\s+SEVERE\\s+Error\\s+getting\\s+detailed\\s+hw\\s+info\\s+for\\s+node,\\s+caught\\s+java\\.io\\.IOException:\\s+Problems\\s+with\\s+the\\s+chip,\\s+clear\\s+all\\s+resets\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=datetime(after \"UNKNOWN_LOCATION\")",
+      "source": "inferred",
+      "verified_lines": 1,
+      "verified_matched": 1,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e UNKNOWN_LOCATION \u003c*\u003e UNKNOWN_LOCATION NULL DISCOVERY SEVERE Error getting detailed hw info for node, caught java.io.IOException: Problems with the chip, could not \u003c*\u003e \u003c*\u003e \u003c*\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+UNKNOWN_LOCATION\\s+(?P\u003cs2\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+UNKNOWN_LOCATION\\s+NULL\\s+DISCOVERY\\s+SEVERE\\s+Error\\s+getting\\s+detailed\\s+hw\\s+info\\s+for\\s+node,\\s+caught\\s+java\\.io\\.IOException:\\s+Problems\\s+with\\s+the\\s+chip,\\s+could\\s+not\\s+(?P\u003cs3\u003e(?:enable|pull))\\s+(?P\u003cs4\u003e(?:all|clock))\\s+(?P\u003cs5\u003e(?:domains|resets))\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=datetime(after \"UNKNOWN_LOCATION\") s3=enum(after \"not\") s4=enum(after \"\u003c*\u003e\") s5=enum(after \"\u003c*\u003e\")",
+      "source": "inferred",
+      "verified_lines": 35,
+      "verified_matched": 35,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e UNKNOWN_LOCATION \u003c*\u003e UNKNOWN_LOCATION NULL DISCOVERY SEVERE While initializing node card iDo machine with LP of \u003c*\u003e caught java.io.IOException: Could not contact iDo with \u003c*\u003e and \u003c*\u003e because java.lang.RuntimeException: Communication error: (DirectIDo for Uninitialized DirectIDo for \u003c*\u003e is in state = COMMUNICATION_ERROR, sequenceNumberIsOk = false, ExpectedSequenceNumber = \u003c*\u003e Reply Sequence Number = \u003c*\u003e timedOut = true, retries = \u003c*\u003e timeout = \u003c*\u003e \u003c...\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+UNKNOWN_LOCATION\\s+(?P\u003cs2\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+UNKNOWN_LOCATION\\s+NULL\\s+DISCOVERY\\s+SEVERE\\s+While\\s+initializing\\s+node\\s+card\\s+iDo\\s+machine\\s+with\\s+LP\\s+of\\s+(?P\u003cs3\u003e[A-Za-z_]+:[A-Za-z_]+\\d+:\\d+[A-Za-z_]+:\\d+:[A-Za-z_]+:[A-Za-z_]+:\\d+:\\d+[A-Za-z_]+:\\d+:[A-Za-z_]+\\d+:\\d+:\\d+)\\s+caught\\s+java\\.io\\.IOException:\\s+Could\\s+not\\s+contact\\s+iDo\\s+with\\s+(?P\u003cs4\u003e[A-Za-z_]+=[A-Za-z_]+:[A-Za-z_]+\\d+:\\d+[A-Za-z_]+:\\d+:[A-Za-z_]+:[A-Za-z_]+:\\d+:\\d+[A-Za-z_]+:\\d+:[A-Za-z_]+\\d+:\\d+:\\d+)\\s+and\\s+(?P\u003cs5\u003e[A-Za-z_]+=/\\d+\\.\\d+\\.\\d+\\.\\d+)\\s+because\\s+java\\.lang\\.RuntimeException:\\s+Communication\\s+error:\\s+\\(DirectIDo\\s+for\\s+Uninitialized\\s+DirectIDo\\s+for\\s+(?P\u003cs6\u003e[A-Za-z_]+:[A-Za-z_]+\\d+:\\d+[A-Za-z_]+:\\d+:[A-Za-z_]+:[A-Za-z_]+:\\d+:\\d+[A-Za-z_]+:\\d+:[A-Za-z_]+\\d+:\\d+:\\d+@/\\d+\\.\\d+\\.\\d+\\.\\d+:\\d+)\\s+is\\s+in\\s+state\\s+=\\s+COMMUNICATION_ERROR,\\s+sequenceNumberIsOk\\s+=\\s+false,\\s+ExpectedSequenceNumber\\s+=\\s+(?P\u003cs7\u003e\\d+,)\\s+Reply\\s+Sequence\\s+Number\\s+=\\s+(?P\u003cs8\u003e-\\d+,)\\s+timedOut\\s+=\\s+true,\\s+retries\\s+=\\s+(?P\u003cs9\u003e\\d+,)\\s+timeout\\s+=\\s+(?P\u003cs10\u003e\\d+,)\\s+.*\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=datetime(after \"UNKNOWN_LOCATION\") s3=shape(after \"of\") s4=shape(after \"with\") s5=shape(after \"and\") s6=shape(after \"for\") s7=shape(after \"=\") s8=shape(after \"=\") s9=shape(after \"=\") s10=shape(after \"=\")",
+      "source": "inferred",
+      "verified_lines": 1,
+      "verified_matched": 1,
+      "updated": "2026-12-09T23:28:10Z"
+    },
+    {
+      "template": "\u003c*\u003e \u003c*\u003e UNKNOWN_LOCATION \u003c*\u003e UNKNOWN_LOCATION NULL DISCOVERY WARNING Problem communicating with node card, iDo machine with LP of \u003c*\u003e caught java.lang.IllegalStateException: while executing \u003c*\u003e Operation caught java.lang.RuntimeException: Communication error: (DirectIDo for com.ibm.ido.DirectIDo object \u003c*\u003e with image version \u003c*\u003e and card type \u003c*\u003e is in state = COMMUNICATION_ERROR, sequenceNumberIsOk = false, ExpectedSequenceNumber = \u003c*\u003e Reply Sequence Number = \u003c*\u003e timedOut = true, retries = \u003c...\u003e",
+      "regex": "^\\s*(?P\u003cs0\u003e-?\\d+)\\s+(?P\u003cs1\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+UNKNOWN_LOCATION\\s+(?P\u003cs2\u003e\\d{4}[-./]\\d{2}[-./]\\d{2}(?:[-T ][\\d:.]+)?)\\s+UNKNOWN_LOCATION\\s+NULL\\s+DISCOVERY\\s+WARNING\\s+Problem\\s+communicating\\s+with\\s+node\\s+card,\\s+iDo\\s+machine\\s+with\\s+LP\\s+of\\s+(?P\u003cs3\u003e[A-Za-z_]+:[A-Za-z_]+\\d+:\\d+[A-Za-z_]+:\\d+:[A-Za-z_]+\\d+:\\d+:\\d+:\\d+[A-Za-z_]+:\\d+:[A-Za-z_]+\\d+:\\d+:\\d+[A-Za-z_]+)\\s+caught\\s+java\\.lang\\.IllegalStateException:\\s+while\\s+executing\\s+(?P\u003cs4\u003e[A-Za-z_]+\\d+[A-Za-z_]+)\\s+Operation\\s+caught\\s+java\\.lang\\.RuntimeException:\\s+Communication\\s+error:\\s+\\(DirectIDo\\s+for\\s+com\\.ibm\\.ido\\.DirectIDo\\s+object\\s+(?P\u003cs5\u003e\\[[A-Za-z_]+:[A-Za-z_]+\\d+:\\d+[A-Za-z_]+:\\d+:[A-Za-z_]+\\d+:\\d+:\\d+:\\d+[A-Za-z_]+:\\d+:[A-Za-z_]+\\d+:\\d+:\\d+[A-Za-z_]+@/\\d+\\.\\d+\\.\\d+\\.\\d+:\\d+)\\s+with\\s+image\\s+version\\s+(?P\u003cs6\u003e-?\\d+)\\s+and\\s+card\\s+type\\s+(?P\u003cs7\u003e\\d+\\])\\s+is\\s+in\\s+state\\s+=\\s+COMMUNICATION_ERROR,\\s+sequenceNumberIsOk\\s+=\\s+false,\\s+ExpectedSequenceNumber\\s+=\\s+(?P\u003cs8\u003e\\d+,)\\s+Reply\\s+Sequence\\s+Number\\s+=\\s+(?P\u003cs9\u003e-\\d+,)\\s+timedOut\\s+=\\s+true,\\s+retries\\s+=\\s+.*\\s*$",
+      "slots": "s0=int(after \"^\") s1=datetime(after \"\u003c*\u003e\") s2=datetime(after \"UNKNOWN_LOCATION\") s3=shape(after \"of\") s4=shape(after \"executing\") s5=shape(after \"object\") s6=int(after \"version\") s7=shape(after \"type\") s8=shape(after \"=\") s9=shape(after \"=\")",
+      "source": "inferred",
+      "verified_lines": 1,
+      "verified_matched": 1,
+      "updated": "2026-12-09T23:28:10Z"
+    }
+  ]
+}
