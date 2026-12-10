@@ -56,8 +56,8 @@ func Tools(e *query.Engine) []Tool {
 		def("co_occurring", "Templates that appear within a time window around a template's occurrences: candidate causes and effects.", e.CoOccurring),
 		def("template_regex", "The regex generated for a template: fixed words literal, each <*> a named, typed capture group (int, ip:port, datetime, hex, enum, shape...). Shows slot meanings, match rate and a parsed example. Use the regex with grep or extract.", e.TemplateRegex),
 		def("extract", "Return chosen fields of a template's records as a table. Text logs: regex slot names (s0, s1, ...). JSON: field paths (e.g. repo.name, payload.size).", e.Extract),
-		def("schema", "JSON indexes: a shape's field paths with type, % of records that have it, and an example value. Use prefix= to zoom into a sub-object.", e.Schema),
-		def("field_values", "JSON indexes: most common values of one field path, in one shape (id) or across ALL records (omit id). Exact counts for files up to 50,000 records. Use it for counting/grouping questions (top repos, users, actions).", e.FieldValues),
+		def("schema", "JSON / message indexes: a shape's field paths with type, % of records that have it, and an example value. Use prefix= to zoom into a sub-object.", e.Schema),
+		def("field_values", "JSON / message indexes: most common values of one field path, in one shape (id) or across ALL records (omit id), optionally filtered with where (path=value, path~text, path, !path). Exact counts up to 300,000 records; also reports how many matching records LACK the field. Use it for counting/grouping questions and to check value-level problems (duplicates, odd formats) that do not change a record's shape.", e.FieldValues),
 		def("grep", "Regex search over the raw log (optionally only a time range). Returns total match count and the first matching lines. Fallback for things templates don't capture.", e.Grep),
 	}
 }

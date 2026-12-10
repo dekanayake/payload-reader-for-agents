@@ -172,9 +172,9 @@ func writeReport(dir string, s Summary, answer string) error {
 
 const agentSystem = `You investigate large files with the logmap tools. The file is far too big to read;
 the tools expose an index of it: one template per distinct record shape (text logs: message shapes with
-variables as <*>; JSON: kind fields plus field set). Start with overview: it shows the template map (the full
+variables as <*>; JSON and multi-line messages such as SWIFT or airline Type B: kind fields plus field set). Start with overview: it shows the template map (the full
 map when it is small). Read the whole map before deciding what matters. Then drill down only where needed.
-For counting or grouping questions on JSON use field_values (exact counts across all records). Keep limits
+For counting or grouping questions on JSON or messages use field_values (exact counts across all records, with where filters). Keep limits
 small. Answer from evidence the tools returned.`
 
 // Agent runs the tool-using investigation. task "" means the default Task.

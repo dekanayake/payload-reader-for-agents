@@ -1,0 +1,7 @@
+This file is one day of SWIFT FIN MT messages (multi-line text; each message starts with "{1:"). Answer with exact numbers:
+1. Every message type (MT103, MT202, ...) and its exact count.
+2. The 3 banks (sender BIC) that sent the most MT103 messages, with counts.
+3. The 5 most used currencies in MT103 messages, with counts.
+4. Data quality and operational problems: for each, say what it is, how many messages, and give an example reference.
+   Look at both structure (missing tags/blocks) and values (formats, duplicates, unusual bursts of activity).
+Be concise: at most 500 words. Put each count on the same line as what it counts.

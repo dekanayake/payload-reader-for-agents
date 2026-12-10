@@ -15,6 +15,7 @@ On a real 25 MB supercomputer log with 19 known failure types, an agent using th
 - [Install](#install)
 - [Quick start](#quick-start)
 - [JSON files (JSON lines)](#json-files-json-lines)
+- [Multi-line text messages (SWIFT MT, airline Type B)](#multi-line-text-messages-swift-mt-airline-type-b)
 - [Use it from Claude Code](#use-it-from-claude-code)
 - [Commands](#commands)
 - [Agent tools](#agent-tools)
@@ -90,6 +91,46 @@ bin/logmap tool -db data/gharchive/gh.db extract      '{"id":29,"fields":["repo.
 ```
 
 JSON-only tools: **`schema`** (a shape's paths with type, % present and an example) and **`field_values`** (top values of one path, in one shape or across all records; exact up to 50,000 records, sampled beyond). `get_samples` and `get_context` show compact `path=value` pairs. `extract` takes field paths. Regexes (`template_regex`, `check-regex`, `fix-regex`) apply to text logs only.
+
+## Multi-line text messages (SWIFT MT, airline Type B)
+
+Some feeds are text but not one-event-per-line: each message spans several lines, and each line starts with a tag. logmap splits the file into messages, parses each into tagged fields, and then groups them exactly like JSON (kind field = message type, shape = set of tags present). The JSON tools (`schema`, `field_values`, `extract`, `get_samples`) work on them unchanged.
+
+| `-format` | message starts at | fields |
+|---|---|---|
+| `swift-mt` | a line starting `{1:` | `msgtype` (MT103…), `sender`, `receiver`, `priority`, block 3 as `{3}121` etc., every block-4 tag as `:20:`, `:32A:`… (`:32A:` also split into `:32A:date`, `:32A:ccy`, `:32A:amount`), trailer as `{5}` |
+| `typeb` | a priority + address line (`QU HDQOOXQ LHRKOXQ`) | `priority`, `to`, `from`, `msgtype` (MVT, LDM, CPM, DIV…), `flight` (+ `flight.airline`, `.number`, `.day`, `.reg`, `.rest`, or `flight.malformed`), elements `AD`, `AA`, `EA`, `DL` (+ `DL.code`, `DL.time`), `PX`, `SI`, `-dest` lines |
+
+Type B timestamps are only day + time (`DDHHMM`), so pass the month with `-base-month YYYY-MM`.
+
+```bash
+bin/logmap index -format swift-mt -log data/synth/swift_25mb.txt -db data/synth/swift.db
+bin/logmap index -format typeb -base-month 2026-11 -log data/synth/typeb_25mb.txt -db data/synth/typeb.db
+
+# exact counts with filters: path=value, path~text (contains), path (present), !path (missing)
+bin/logmap tool -db data/synth/swift.db field_values '{"path":":59:","where":["msgtype=MT103"]}'   # "... field missing in 17"
+bin/logmap tool -db data/synth/swift.db field_values '{"path":":20:","top":5}'                     # duplicate references
+bin/logmap tool -db data/synth/typeb.db field_values '{"path":"flight.rest","where":["DL.code=75"]}'
+```
+
+`field_values` also reports how many values occur more than once, which shows duplicates directly.
+
+**Shapes and required fields:** once a shape has 50 records, any field present in ≥ 99% of them counts as required, and a record missing a required field goes to another shape. Without this rule, one missing tag among 15 barely changes the overlap score, so the record would stay hidden. A record that arrives before its shape reaches 50 records can still join it, so shape counts for rare problems can be slightly low. `field_values` with `where`/`!path` gives exact numbers.
+
+### Test data (synthetic)
+
+Real SWIFT and airline traffic is not public, so `cmd/gensynth` writes **synthetic** files that follow the published layouts. Every bank code (`ZY…`), airline code, registration, account and name is made up. Known problems are mixed in, and an answer key is written alongside:
+
+```bash
+go build -o bin/gensynth ./cmd/gensynth
+bin/gensynth -format swift-mt -out data/synth/swift_25mb.txt -truth data/synth/swift_truth.json   # 71,093 messages, 25.8 MB
+bin/gensynth -format typeb    -out data/synth/typeb_25mb.txt -truth data/synth/typeb_truth.json   # 270,082 messages, 25.9 MB
+```
+
+| file | planted problems |
+|---|---|
+| SWIFT | 17 MT103 without `:59:` beneficiary · 23 amounts with `.` instead of `,` · 12 reused `:20:` references · 40 MT199 cancellation requests from one bank in 10 minutes · 9 messages without the `{5:}` trailer · 31 MT202 COV without UETR `{121:}` · 5 messages without block 2 |
+| Type B | 37 diversions (DIV) · 14 malformed flight lines · 21 departures without EA · 6 unknown message id `MV7` · 60 FRA departures delayed with code 75 (de-icing) in 3 hours |
 
 ## Use it from Claude Code
 
@@ -237,6 +278,10 @@ Both benchmarks call Claude through `claude -p` with no built-in tools, no setti
 scripts/get-bgl.sh
 bin/logmap index -log data/bgl_25mb.log -db data/bgl_25mb.db
 
+# SWIFT / Type B benchmark (synthetic)
+bin/logmap bench-agent -db data/synth/swift.db -model claude-opus-5-5 -task tasks/swift.txt -out runs/swift-agent-opus
+scripts/grade_checks.py data/synth/swift_truth.json runs/swift-*/report.md
+
 # JSON benchmark
 scripts/get-gharchive.sh
 bin/logmap index -format jsonl -log data/gharchive/gh_25mb.jsonl -db data/gharchive/gh.db
@@ -281,6 +326,21 @@ The task (`tasks/gharchive.txt`) asks for exact numbers: count per event type, t
 | agent + logmap tools | Opus 5.5 | 43,357 | 2,634 | $0.152 | 29/29 |
 
 Both models reported 35 pushes without commits. The true number is 43: 8 pushes with an empty commit list were similar enough to normal pushes to be merged into the main PushEvent shape. The grader checks that the anomaly is mentioned, not its count.
+
+### Multi-line text messages: synthetic SWIFT MT and Type B (≈ 26 MB each)
+
+Tasks: `tasks/swift.txt`, `tasks/typeb.txt`. Graded with `scripts/grade_checks.py`: a check passes when one line of the answer names the item and gives the exact number.
+
+| file | run | total input tokens | output | score |
+|---|---|---|---|---|
+| SWIFT (71,093 msgs) | whole file, estimated (1.44 bytes/token) | ~17.9 million | — | not run |
+| | agent, Haiku 5.5 | 72,104 | 7,008 | 18/22 |
+| | agent, Opus 5.5 | 175,120 | 4,752 | **22/22** |
+| Type B (270,082 msgs) | whole file, estimated (1.20 bytes/token) | ~21.6 million | — | not run |
+| | agent, Haiku 5.5 | 197,552 | 7,904 | 13/15 |
+| | agent, Opus 5.5 | 86,777 | 3,382 | 14/15 |
+
+Opus found every planted SWIFT problem with exact counts. On Type B it found 18 of the 21 departures missing EA: 3 arrived before their shape reached 50 records and stayed hidden. It also reported one false "burst" that was really a pattern in shape creation times. Haiku counted delays by the sender address instead of the departure station, and on SWIFT it reported shape counts instead of exact ones.
 
 ### How to read the log results
 

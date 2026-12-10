@@ -4,17 +4,34 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"time"
 
 	"logmap/internal/jsonshape"
+	"logmap/internal/textmsg"
 )
 
-func (e *Engine) isJSON() bool { return e.meta["format"] == "jsonl" }
+// isJSON reports whether records are field-based (JSON lines or parsed text
+// messages such as SWIFT MT / Type B) rather than free-text log lines.
+func (e *Engine) isJSON() bool { f := e.meta["format"]; return f != "" && f != "lines" }
+
+// flatten turns one stored record into fields, using the index's format.
+func (e *Engine) flatten(text string) ([]jsonshape.Field, error) {
+	if e.meta["format"] == "jsonl" {
+		return jsonshape.Flatten([]byte(text))
+	}
+	f, ok := textmsg.Lookup(e.meta["format"], time.Time{})
+	if !ok {
+		return nil, fmt.Errorf("unknown format %q", e.meta["format"])
+	}
+	fields, _ := f.Parse(text)
+	return fields, nil
+}
 
 // compactJSON renders a JSON record as path=value pairs. With fields given,
 // only those paths; otherwise the kind fields plus shallow scalar fields,
 // skipping URLs and empty values.
 func (e *Engine) compactJSON(line string, fields []string) string {
-	flat, err := jsonshape.Flatten([]byte(line))
+	flat, err := e.flatten(line)
 	if err != nil {
 		return clip(line, MaxLine)
 	}
@@ -117,10 +134,48 @@ func (e *Engine) Schema(in SchemaIn) (string, error) {
 // ------------------------------------------------------------ field_values
 
 type FieldValuesIn struct {
-	Path   string `json:"path" jsonschema:"field path, e.g. repo.name or payload.pull_request.user.login (array items: payload.commits[].author.name, first item only)"`
-	ID     int    `json:"id,omitempty" jsonschema:"template id; omit or 0 for ALL records"`
-	Top    int    `json:"top,omitempty" jsonschema:"top values, default 15"`
-	Sample int    `json:"sample,omitempty" jsonschema:"max records scanned, default 50000 (counts are exact when records <= sample)"`
+	Path   string   `json:"path" jsonschema:"field path, e.g. repo.name or payload.pull_request.user.login (array items: payload.commits[].author.name, first item only)"`
+	ID     int      `json:"id,omitempty" jsonschema:"template id; omit or 0 for ALL records"`
+	Top    int      `json:"top,omitempty" jsonschema:"top values, default 15"`
+	Sample int      `json:"sample,omitempty" jsonschema:"max records scanned, default 300000 (counts are exact when records <= sample)"`
+	Where  []string `json:"where,omitempty" jsonschema:"only records matching ALL of these: path=value (exact), path~text (contains), path (field present), !path (field missing). e.g. [\"msgtype=MT103\"]"`
+}
+
+// matchWhere checks the where conditions against a record's fields.
+func matchWhere(flat []jsonshape.Field, where []string) bool {
+	if len(where) == 0 {
+		return true
+	}
+	vals := map[string]string{}
+	for _, f := range flat {
+		if _, ok := vals[f.Path]; !ok {
+			vals[f.Path] = f.Value
+		}
+	}
+	for _, w := range where {
+		w = strings.TrimSpace(w)
+		switch {
+		case strings.HasPrefix(w, "!"):
+			if _, ok := vals[w[1:]]; ok {
+				return false
+			}
+		case strings.Contains(w, "~"):
+			k, v, _ := strings.Cut(w, "~")
+			if !strings.Contains(vals[k], v) {
+				return false
+			}
+		case strings.Contains(w, "="):
+			k, v, _ := strings.Cut(w, "=")
+			if got, ok := vals[k]; !ok || got != v {
+				return false
+			}
+		default:
+			if _, ok := vals[w]; !ok {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 // FieldValues counts the values of one field across a template or all records.
@@ -132,7 +187,7 @@ func (e *Engine) FieldValues(in FieldValuesIn) (string, error) {
 		in.Top = 15
 	}
 	if in.Sample <= 0 {
-		in.Sample = 50000
+		in.Sample = 300000
 	}
 	q, args := "SELECT offset, len FROM records ORDER BY rec", []any{}
 	total := e.records
@@ -147,7 +202,7 @@ func (e *Engine) FieldValues(in FieldValuesIn) (string, error) {
 	}
 	defer rows.Close()
 	counts := map[string]int{}
-	scanned, missing, i := 0, 0, 0
+	scanned, missing, matched, i := 0, 0, 0, 0
 	for rows.Next() {
 		var off, n int64
 		rows.Scan(&off, &n)
@@ -156,10 +211,11 @@ func (e *Engine) FieldValues(in FieldValuesIn) (string, error) {
 			continue
 		}
 		scanned++
-		flat, err := jsonshape.Flatten([]byte(e.readFull(off, n)))
-		if err != nil {
+		flat, err := e.flatten(e.readFull(off, n))
+		if err != nil || !matchWhere(flat, in.Where) {
 			continue
 		}
+		matched++
 		found := false
 		for _, f := range flat {
 			if f.Path == in.Path {
@@ -197,7 +253,16 @@ func (e *Engine) FieldValues(in FieldValuesIn) (string, error) {
 		exact = fmt.Sprintf("sampled 1 in %d", stride)
 	}
 	var b strings.Builder
-	fmt.Fprintf(&b, "%s in %s: scanned %d records (%s); %d distinct values; field missing in %d\n", in.Path, scope, scanned, exact, len(all), missing)
+	if len(in.Where) > 0 {
+		scope += fmt.Sprintf(" where %s (%d matched)", strings.Join(in.Where, " and "), matched)
+	}
+	repeated := 0
+	for _, x := range all {
+		if x.v > 1 {
+			repeated++
+		}
+	}
+	fmt.Fprintf(&b, "%s in %s: scanned %d records (%s); %d distinct values (%d of them occur more than once); field missing in %d\n", in.Path, scope, scanned, exact, len(all), repeated, missing)
 	for j, x := range all {
 		if j >= in.Top {
 			fmt.Fprintf(&b, "… %d more values\n", len(all)-in.Top)
@@ -240,7 +305,7 @@ func (e *Engine) extractJSON(in ExtractIn) (string, error) {
 		var rec int
 		var off, n int64
 		rows.Scan(&rec, &off, &n)
-		flat, err := jsonshape.Flatten([]byte(e.readFull(off, n)))
+		flat, err := e.flatten(e.readFull(off, n))
 		if err != nil {
 			continue
 		}

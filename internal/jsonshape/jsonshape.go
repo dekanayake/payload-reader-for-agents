@@ -205,6 +205,9 @@ func (g *Grouper) Add(fields []Field) *Shape {
 	var best *Shape
 	bestSim := -1.0
 	for _, s := range g.byKind[k] {
+		if lacksRequired(s, paths) {
+			continue
+		}
 		if sim := jaccard(s.Paths, paths); sim > bestSim {
 			best, bestSim = s, sim
 		}
@@ -302,3 +305,27 @@ func (g *Grouper) Describe(s *Shape) string {
 
 // TimeFields are path names checked, in order, for a record timestamp.
 var TimeFields = []string{"created_at", "timestamp", "@timestamp", "time", "ts", "date", "datetime", "event_time"}
+
+// RequiredShare and RequiredMin: once a shape has RequiredMin records, a path
+// present in at least RequiredShare of them is "required", and a record
+// missing it starts or joins another shape. Without this, one missing field
+// among many barely moves the overlap score, so the outliers hide.
+const (
+	RequiredShare = 0.99
+	RequiredMin   = 50
+)
+
+func lacksRequired(s *Shape, paths map[string]string) bool {
+	if s.Size < RequiredMin {
+		return false
+	}
+	need := int(RequiredShare * float64(s.Size))
+	for p, n := range s.Paths {
+		if n >= need {
+			if _, ok := paths[p]; !ok {
+				return true
+			}
+		}
+	}
+	return false
+}

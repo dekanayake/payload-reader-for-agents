@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"time"
 
 	"logmap/internal/bench"
 	"logmap/internal/dbops"
@@ -15,10 +16,12 @@ import (
 	"logmap/internal/mcpserver"
 	"logmap/internal/query"
 	"logmap/internal/regexfix"
+	"logmap/internal/textmsg"
 )
 
 const usage = `usage:
   logmap index -log FILE -db FILE -format jsonl [-json-sim 0.8]     JSON lines: group by kind fields + field paths
+  logmap index -log FILE -db FILE -format swift-mt|typeb [-base-month 2026-11]   multi-line text messages by tag set
   logmap index -log FILE -db FILE [-regex-config config/regex.json] [-depth 4] [-sim 0.8] [-max-children 100]
   logmap fix-regex -db FILE [-regex-config config/regex.json] [-fix-model claude-opus-5-5] [-id N] [-max 20]
   logmap tool  -db FILE NAME ['{"json":"args"}']      run one tool and print its output
@@ -47,7 +50,8 @@ func main() {
 	sim := fs.Float64("sim", 0.8, "drain similarity threshold")
 	maxChildren := fs.Int("max-children", 100, "drain max children per node")
 	taskFile := fs.String("task", "", "bench: file with the question to ask (default: find problems in a log)")
-	format := fs.String("format", "lines", "index: lines (text logs) or jsonl (one JSON object per line)")
+	format := fs.String("format", "lines", "index: lines (text logs), jsonl (one JSON object per line), swift-mt (SWIFT FIN MT messages), typeb (IATA Type B: MVT, LDM, DIV, ...)")
+	baseMonth := fs.String("base-month", "", "typeb: YYYY-MM for DDHHMM timestamps (default: current month)")
 	jsonSim := fs.Float64("json-sim", 0.8, "jsonl: field-set overlap (Jaccard) needed to join a shape")
 	regexCfg := fs.String("regex-config", "config/regex.json", "template regex config (JSON)")
 	from := fs.String("from", "", "db-restore: backup .db file")
@@ -89,6 +93,13 @@ func main() {
 	switch os.Args[1] {
 	case "index":
 		var st index.Stats
+		if tf, ok := textmsg.Lookup(*format, parseMonth(*baseMonth)); ok {
+			st, err = index.BuildText(abs(*logPath), abs(*dbPath), *jsonSim, tf)
+			if err == nil {
+				fmt.Printf("indexed %d bytes, %d lines, %d %s messages -> %d shapes in %s\n", st.Bytes, st.Lines, st.Records, *format, st.Templates, st.Elapsed.Round(1e6))
+			}
+			break
+		}
 		if *format == "jsonl" {
 			st, err = index.BuildJSON(abs(*logPath), abs(*dbPath), *jsonSim)
 			if err == nil {
@@ -198,4 +209,16 @@ func main() {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		os.Exit(1)
 	}
+}
+
+func parseMonth(s string) time.Time {
+	if s == "" {
+		return time.Time{}
+	}
+	t, err := time.Parse("2006-01", s)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "error: -base-month must be YYYY-MM")
+		os.Exit(2)
+	}
+	return t
 }
