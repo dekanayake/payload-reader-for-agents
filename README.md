@@ -52,6 +52,7 @@ JSON lines, SWIFT MT and Type B are grouped by their fields instead of by words 
 - [Tests](#tests)
 - [How it works](#how-it-works)
 - [Limitations](#limitations)
+- [License](#license)
 
 ---
 
@@ -453,3 +454,7 @@ log file ──► mask (tokens with digits, long hex → <*>) ──► Drain t
 GH Archive data is from [gharchive.org](https://www.gharchive.org/) (public GitHub events); `scripts/get-gharchive.sh` downloads it.
 
 BGL is from [Loghub](https://github.com/logpai/loghub) (He et al., *Loghub: A Large Collection of System Log Datasets for AI-driven Log Analytics*, ISSRE 2023), downloaded from Zenodo record 8196385. It isn't included in this repository; `scripts/get-bgl.sh` downloads it.
+
+## License
+
+Copyright 2026 Duminda Ekanayake. Licensed under the [Apache License, Version 2.0](LICENSE). The datasets above are not part of this repository and keep their own licenses.
