@@ -37,7 +37,7 @@ JSON lines, SWIFT MT and Type B are grouped by their fields instead of by words 
 
 ## Contents
 
-- [Install](#install)
+- [Install](#install) (and [uninstall](#uninstall))
 - [Quick start](#quick-start)
 - [JSON files (JSON lines)](#json-files-json-lines)
 - [Multi-line text messages (SWIFT MT, airline Type B)](#multi-line-text-messages-swift-mt-airline-type-b)
@@ -49,6 +49,7 @@ JSON lines, SWIFT MT and Type B are grouped by their fields instead of by words 
 - [Database: info, backup, restore, export, reset](#database-info-backup-restore-export-reset)
 - [Benchmark](#benchmark)
 - [Results](#results)
+- [Security](#security)
 - [Tests](#tests)
 - [How it works](#how-it-works)
 - [Limitations](#limitations)
@@ -58,16 +59,60 @@ JSON lines, SWIFT MT and Type B are grouped by their fields instead of by words 
 
 ## Install
 
-You need Go 1.26 or newer. An older Go will download the right version automatically.
+**macOS and Linux, one line** (installs to `~/.local/bin`, no `sudo`; checks the SHA-256 checksum before installing):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/dekanayake/payload-reader-for-agents/main/install.sh | sh
+datamap index -log your.log -db your.db        # text log; add -format jsonl|swift-mt|typeb for other inputs
+datamap tool -db your.db overview               # the map an agent reads first
+```
+
+Options go after `sh -s --`: `--version v0.1.0` for a specific release, `--dir DIR` for another folder.
+
+**Homebrew** (macOS and Linux):
+
+```bash
+brew tap dekanayake/payload-reader-for-agents https://github.com/dekanayake/payload-reader-for-agents
+brew install dekanayake/payload-reader-for-agents/datamap
+```
+
+**Windows:** download `datamap_<version>_windows_amd64.zip` (or `_arm64`) from [Releases](https://github.com/dekanayake/payload-reader-for-agents/releases), unzip, and put `datamap.exe` in a folder on your `PATH`.
+
+**With Go 1.26 or newer:**
+
+```bash
+go install github.com/dekanayake/payload-reader-for-agents/cmd/datamap@latest
+```
+
+**From source** (needed for the benchmarks and test data scripts):
 
 ```bash
 git clone https://github.com/dekanayake/payload-reader-for-agents.git
 cd payload-reader-for-agents
 go build -o bin/datamap ./cmd/datamap
-bin/datamap            # prints usage
 ```
 
 Only for the Claude-powered parts (`bench-*`, `fix-regex`): the [Claude Code CLI](https://code.claude.com) (`claude`), logged in.
+
+**Check a download** (optional): every release archive has signed build provenance, which proves it was built by this repo's release workflow from the tagged commit:
+
+```bash
+gh attestation verify datamap_0.1.0_darwin_arm64.tar.gz --repo dekanayake/payload-reader-for-agents
+```
+
+### Uninstall
+
+`datamap` is one file. It keeps no settings, cache or background service; the only other files are the indexes (`.db`), regex configs and exports you created, and uninstalling never deletes those.
+
+| installed with | uninstall |
+|---|---|
+| install script | `curl -fsSL https://raw.githubusercontent.com/dekanayake/payload-reader-for-agents/main/install.sh \| sh -s -- --uninstall` (add `--dir DIR` if you used one) |
+| Homebrew | `brew uninstall datamap && brew untap dekanayake/payload-reader-for-agents` |
+| Windows | delete `datamap.exe` |
+| `go install` | `rm "$(go env GOPATH)/bin/datamap"` |
+| from source | delete the cloned folder |
+
+If you connected it to an agent, also remove the MCP entry, e.g. `claude mcp remove datamap`.
 
 ## Quick start
 
@@ -191,6 +236,7 @@ At 1.6 GB/s, 1 TB takes about 10 minutes. 5 minutes needs about 3.3 GB/s: roughl
 
 | command | what it does |
 |---|---|
+| `version` | Print the version. |
 | `index -log FILE -db FILE [-regex-config config/regex.json] [-sim 0.8] [-depth 4] [-max-children 100]` | Build the index: Drain templates, per-line positions, scores, regexes. Overwrites `-db`. |
 | `index -format jsonl\|swift-mt\|typeb -log FILE -db FILE [-json-sim 0.8] [-base-month YYYY-MM]` | Build a field-based index (shapes instead of templates, no regexes). `-base-month` is for Type B, whose timestamps have no month. |
 | `tool -db FILE NAME '{json}'` | Run one agent tool from the shell. |
@@ -398,6 +444,16 @@ Opus found every planted SWIFT problem with exact counts. On Type B it found 18 
 - "Found" means the final answer names the failure (phrase match, `scripts/grade.sh`). It measures detection only. It does not penalize false alarms or check whether counts and causes are correct.
 - The whole-log chunk notes, before merging, contained 17/19. The merge step lost the rare ones. The template map avoids that, because every rare message is already its own row.
 - Each setup ran once. The tool design was changed (v1 → v3) after looking at which alerts were missed, so the v3 scores are somewhat optimistic.
+
+## Security
+
+- **Local only.** Indexing and the tools make no network calls. The MCP server talks over stdio (standard input/output with the agent that started it); it does not open a port.
+- **Logs are untrusted text.** The tools return raw lines to the agent, and a log can contain text written by anyone (user agents, error messages, payload fields). An agent could treat such text as instructions (prompt injection). Give an agent that reads untrusted logs only the tools it needs. `fix-regex` and the benchmarks run `claude` with no built-in tools for this reason, and every regex an agent proposes is checked against every line before it is saved.
+- **Only open indexes you built.** An index stores the path of the file it was built from, and the tools read that file. An index from someone else could point at another file on your machine.
+- **Indexes contain your data.** Template text and JSON example values come from the file. Treat `.db` files, exports and backups like the log itself.
+- **Releases** are built by GitHub Actions from the tagged commit, with checksums and signed build provenance (see [Install](#install)). The workflows pin every action to a commit and get only the permissions they need. CI runs `govulncheck` (known vulnerabilities in Go and the dependencies) and `shellcheck` on every push.
+
+Report a vulnerability privately: see [SECURITY.md](SECURITY.md).
 
 ## Tests
 

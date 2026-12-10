@@ -10,7 +10,7 @@ import (
 	"sort"
 	"strings"
 
-	"datamap/internal/drain"
+	"github.com/dekanayake/payload-reader-for-agents/internal/drain"
 )
 
 // Slot describes one variable position.

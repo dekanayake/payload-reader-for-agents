@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"strings"
 
-	"datamap/internal/index"
+	"github.com/dekanayake/payload-reader-for-agents/internal/index"
 )
 
 // checkRegex matches every record against its own template's regex and
@@ -54,7 +54,7 @@ func checkRegex(dbPath string) error {
 		var id int
 		var off, n int64
 		rows.Scan(&id, &off, &n)
-		buf := make([]byte, min(n, 4096))
+		buf := make([]byte, max(0, min(n, 4096)))
 		k, _ := f.ReadAt(buf, off)
 		line := strings.TrimRight(strings.SplitN(string(buf[:k]), "\n", 2)[0], "\r")
 		total++

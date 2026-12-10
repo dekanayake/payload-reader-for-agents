@@ -12,7 +12,7 @@ import (
 	"slices"
 	"strings"
 
-	"datamap/internal/regexcfg"
+	"github.com/dekanayake/payload-reader-for-agents/internal/regexcfg"
 )
 
 type env struct {

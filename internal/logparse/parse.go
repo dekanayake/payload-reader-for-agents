@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"datamap/internal/drain"
+	"github.com/dekanayake/payload-reader-for-agents/internal/drain"
 )
 
 // MaxTokens caps very long lines so one giant line can't blow up the tree.

@@ -10,16 +10,20 @@ import (
 	"path/filepath"
 	"time"
 
-	"datamap/internal/bench"
-	"datamap/internal/dbops"
-	"datamap/internal/index"
-	"datamap/internal/mcpserver"
-	"datamap/internal/query"
-	"datamap/internal/regexfix"
-	"datamap/internal/textmsg"
+	"github.com/dekanayake/payload-reader-for-agents/internal/bench"
+	"github.com/dekanayake/payload-reader-for-agents/internal/dbops"
+	"github.com/dekanayake/payload-reader-for-agents/internal/index"
+	"github.com/dekanayake/payload-reader-for-agents/internal/mcpserver"
+	"github.com/dekanayake/payload-reader-for-agents/internal/query"
+	"github.com/dekanayake/payload-reader-for-agents/internal/regexfix"
+	"github.com/dekanayake/payload-reader-for-agents/internal/textmsg"
 )
 
+// version is set at release time with -ldflags "-X main.version=...".
+var version = "dev"
+
 const usage = `usage:
+  datamap version                                      print the version
   datamap index -log FILE -db FILE -format jsonl [-json-sim 0.8]     JSON lines: group by kind fields + field paths
   datamap index -log FILE -db FILE -format swift-mt|typeb [-base-month 2026-11]   multi-line text messages by tag set
   datamap index -log FILE -db FILE [-regex-config config/regex.json] [-depth 4] [-sim 0.8] [-max-children 100]
@@ -42,6 +46,14 @@ func main() {
 	if len(os.Args) < 2 {
 		fmt.Fprint(os.Stderr, usage)
 		os.Exit(2)
+	}
+	switch os.Args[1] {
+	case "version", "-version", "--version":
+		fmt.Println("datamap", version)
+		return
+	case "help", "-h", "-help", "--help":
+		fmt.Print(usage)
+		return
 	}
 	fs := flag.NewFlagSet(os.Args[1], flag.ExitOnError)
 	logPath := fs.String("log", "", "log file")

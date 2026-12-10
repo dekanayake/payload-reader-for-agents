@@ -9,7 +9,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"datamap/internal/query"
+	"github.com/dekanayake/payload-reader-for-agents/internal/query"
 )
 
 // Tool is one tool usable from MCP or the command line.

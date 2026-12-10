@@ -14,9 +14,9 @@ import (
 	"strconv"
 	"strings"
 
-	"datamap/internal/drain"
-	"datamap/internal/index"
-	"datamap/internal/logparse"
+	"github.com/dekanayake/payload-reader-for-agents/internal/drain"
+	"github.com/dekanayake/payload-reader-for-agents/internal/index"
+	"github.com/dekanayake/payload-reader-for-agents/internal/logparse"
 )
 
 // MaxOut caps every tool result.
@@ -61,6 +61,14 @@ func Open(dbPath string) (*Engine, error) {
 		return nil, err
 	}
 	return e, nil
+}
+
+// Close releases the index and the log file.
+func (e *Engine) Close() error {
+	if e.log != nil {
+		e.log.Close()
+	}
+	return e.db.Close()
 }
 
 func capOut(s string) string { return capN(s, MaxOut) }
@@ -110,9 +118,7 @@ func clip(s string, n int) string {
 }
 
 func (e *Engine) readRec(off, n int64) string {
-	if n > 4096 {
-		n = 4096
-	}
+	n = max(0, min(n, 4096)) // a damaged index must not crash a tool
 	buf := make([]byte, n)
 	k, _ := e.log.ReadAt(buf, off)
 	return string(buf[:k])
@@ -603,6 +609,10 @@ func (e *Engine) Grep(in GrepIn) (string, error) {
 				b.WriteString(clip(line, MaxLine) + "\n")
 			}
 		}
+	}
+	if err := sc.Err(); err != nil {
+		// e.g. a line over 16 MB: say so instead of returning a short count
+		return capOut(fmt.Sprintf("%d matching lines before the scan stopped (%v); counts are incomplete (showing %d):\n%s", matches, err, min(matches, in.Limit), b.String())), nil
 	}
 	return capOut(fmt.Sprintf("%d matching lines (showing %d):\n%s", matches, min(matches, in.Limit), b.String())), nil
 }

@@ -121,7 +121,7 @@ func FirstLine(s string) string {
 
 // ReadRecord reads one record's first line from the log.
 func ReadRecord(f *os.File, off, n int64) string {
-	buf := make([]byte, min(n, 4096))
+	buf := make([]byte, max(0, min(n, 4096)))
 	k, _ := f.ReadAt(buf, off)
 	return FirstLine(string(buf[:k]))
 }

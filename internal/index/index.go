@@ -16,10 +16,10 @@ import (
 
 	_ "modernc.org/sqlite"
 
-	"datamap/internal/drain"
-	"datamap/internal/logparse"
-	"datamap/internal/regexcfg"
-	"datamap/internal/regexgen"
+	"github.com/dekanayake/payload-reader-for-agents/internal/drain"
+	"github.com/dekanayake/payload-reader-for-agents/internal/logparse"
+	"github.com/dekanayake/payload-reader-for-agents/internal/regexcfg"
+	"github.com/dekanayake/payload-reader-for-agents/internal/regexgen"
 )
 
 // Options control the miner.

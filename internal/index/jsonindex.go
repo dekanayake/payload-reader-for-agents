@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"datamap/internal/jsonshape"
-	"datamap/internal/logparse"
-	"datamap/internal/textmsg"
+	"github.com/dekanayake/payload-reader-for-agents/internal/jsonshape"
+	"github.com/dekanayake/payload-reader-for-agents/internal/logparse"
+	"github.com/dekanayake/payload-reader-for-agents/internal/textmsg"
 )
 
 // invalidID is the template id for lines that are not valid JSON (ids of

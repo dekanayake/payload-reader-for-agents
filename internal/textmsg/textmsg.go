@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"datamap/internal/jsonshape"
+	"github.com/dekanayake/payload-reader-for-agents/internal/jsonshape"
 )
 
 // Format knows how to split a stream into messages and parse one message.

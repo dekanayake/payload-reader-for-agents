@@ -1,4 +1,4 @@
-module datamap
+module github.com/dekanayake/payload-reader-for-agents
 
 go 1.26.0
 

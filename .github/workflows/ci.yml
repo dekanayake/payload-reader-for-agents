@@ -1,0 +1,41 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: gofmt
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+      - run: go vet ./...
+      - run: go test ./...
+      - name: govulncheck (known vulnerabilities in Go and dependencies)
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+      - name: shellcheck
+        run: shellcheck install.sh scripts/release-build.sh
+      - name: release build works
+        run: scripts/release-build.sh v0.0.0
+      - name: install, run, uninstall from the local build
+        run: |
+          mkdir -p "$RUNNER_TEMP/rel/v0.0.0" && cp dist/* "$RUNNER_TEMP/rel/v0.0.0/"   # same layout as release URLs
+          export DATAMAP_BASE_URL="file://$RUNNER_TEMP/rel" DATAMAP_INSTALL_DIR="$RUNNER_TEMP/bin"
+          sh install.sh --version v0.0.0
+          "$RUNNER_TEMP/bin/datamap" version | grep -qx 'datamap 0.0.0'
+          printf '2026-12-09 10:00:00 ERROR disk full on node-1\n2026-12-09 10:00:01 ERROR disk full on node-2\n' > "$RUNNER_TEMP/t.log"
+          "$RUNNER_TEMP/bin/datamap" index -log "$RUNNER_TEMP/t.log" -db "$RUNNER_TEMP/t.db" -regex-config "$RUNNER_TEMP/regex.json"
+          "$RUNNER_TEMP/bin/datamap" tool -db "$RUNNER_TEMP/t.db" overview '{}' | grep -q 'disk full on'
+          sh install.sh --uninstall
+          test ! -e "$RUNNER_TEMP/bin/datamap"

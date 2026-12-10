@@ -333,3 +333,10 @@ func TestRegexSetByAgent(t *testing.T) {
 	b, _ := os.ReadFile(cfg)
 	contains(t, string(b), `"source": "agent"`)
 }
+
+func TestVersionCommand(t *testing.T) {
+	skipShort(t)
+	if out := mustRun(t, t.TempDir(), "version"); !strings.HasPrefix(out, "datamap ") {
+		t.Errorf("version: %q", out)
+	}
+}

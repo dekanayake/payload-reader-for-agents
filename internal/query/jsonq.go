@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"datamap/internal/jsonshape"
-	"datamap/internal/textmsg"
+	"github.com/dekanayake/payload-reader-for-agents/internal/jsonshape"
+	"github.com/dekanayake/payload-reader-for-agents/internal/textmsg"
 )
 
 // isJSON reports whether records are field-based (JSON lines or parsed text
@@ -275,7 +275,7 @@ func (e *Engine) FieldValues(in FieldValuesIn) (string, error) {
 
 // readFull reads a whole record (JSON records can be long).
 func (e *Engine) readFull(off, n int64) string {
-	n = min(n, 4<<20)
+	n = max(0, min(n, 4<<20)) // a damaged index must not crash a tool
 	buf := make([]byte, n)
 	k, _ := e.log.ReadAt(buf, off)
 	return strings.TrimRight(string(buf[:k]), "\r\n")

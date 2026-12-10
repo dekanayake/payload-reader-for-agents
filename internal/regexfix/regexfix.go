@@ -11,8 +11,8 @@ import (
 	"slices"
 	"strings"
 
-	"datamap/internal/bench"
-	"datamap/internal/regexcfg"
+	"github.com/dekanayake/payload-reader-for-agents/internal/bench"
+	"github.com/dekanayake/payload-reader-for-agents/internal/regexcfg"
 )
 
 const system = `You write Go (RE2) regular expressions that parse log lines into fields.
