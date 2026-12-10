@@ -80,7 +80,7 @@ For files with one JSON object per line, index with `-format jsonl`. Words don't
 ```bash
 scripts/get-gharchive.sh            # one hour of GitHub events (26 MB, 11,351 events) -> data/gharchive/gh_25mb.jsonl
 bin/logmap index -format jsonl -log data/gharchive/gh_25mb.jsonl -db data/gharchive/gh.db
-#  indexed 26129991 bytes, 11351 JSON records -> 49 shapes in 934ms
+#  indexed 26129991 bytes, 11351 JSON records -> 51 shapes in 736ms
 
 bin/logmap tool -db data/gharchive/gh.db overview
 bin/logmap tool -db data/gharchive/gh.db field_values '{"path":"repo.name","top":5}'          # exact counts, all records
@@ -325,7 +325,7 @@ The task (`tasks/gharchive.txt`) asks for exact numbers: count per event type, t
 | agent + logmap tools | Haiku 5.5 | 46,808 | 4,249 | $0.0051 | 28/29 |
 | agent + logmap tools | Opus 5.5 | 43,357 | 2,634 | $0.152 | 29/29 |
 
-Both models reported 35 pushes without commits. The true number is 43: 8 pushes with an empty commit list were similar enough to normal pushes to be merged into the main PushEvent shape. The grader checks that the anomaly is mentioned, not its count.
+These runs used an earlier index in which both models reported 35 pushes without commits; the true number is 43. 8 pushes with an empty commit list had been merged into the main PushEvent shape. The required-field rule (see the messages section) now puts them in their own shape (35 + 8). The grader checks that the anomaly is mentioned, not its count.
 
 ### Multi-line text messages: synthetic SWIFT MT and Type B (≈ 26 MB each)
 
