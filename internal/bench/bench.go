@@ -1,7 +1,7 @@
 // Package bench runs Claude (through the Claude Code CLI in headless mode) on a
 // log two ways and records the exact token usage the CLI reports:
 //
-//   - agent:    Claude gets only the logmap MCP tools and drills down itself.
+//   - agent:    Claude gets only the datamap MCP tools and drills down itself.
 //   - baseline: the whole raw log is sent, split into chunks that fit the
 //     context window (map), then the chunk findings are merged (reduce).
 package bench
@@ -170,7 +170,7 @@ func writeReport(dir string, s Summary, answer string) error {
 
 // ------------------------------------------------------------------- agent
 
-const agentSystem = `You investigate large files with the logmap tools. The file is far too big to read;
+const agentSystem = `You investigate large files with the datamap tools. The file is far too big to read;
 the tools expose an index of it: one template per distinct record shape (text logs: message shapes with
 variables as <*>; JSON and multi-line messages such as SWIFT or airline Type B: kind fields plus field set). Start with overview: it shows the template map (the full
 map when it is small). Read the whole map before deciding what matters. Then drill down only where needed.
@@ -186,14 +186,14 @@ func Agent(exe, dbPath, model, outDir, task string) (Summary, error) {
 		return Summary{}, err
 	}
 	cfg := map[string]any{"mcpServers": map[string]any{
-		"logmap": map[string]any{"command": exe, "args": []string{"mcp", "-db", dbPath}},
+		"datamap": map[string]any{"command": exe, "args": []string{"mcp", "-db", dbPath}},
 	}}
 	j, _ := json.Marshal(cfg)
 	cfgPath := filepath.Join(outDir, "mcp.json")
 	if err := os.WriteFile(cfgPath, j, 0o644); err != nil {
 		return Summary{}, err
 	}
-	args := append(baseArgs(model, agentSystem), "--mcp-config", cfgPath, "--allowedTools", "mcp__logmap")
+	args := append(baseArgs(model, agentSystem), "--mcp-config", cfgPath, "--allowedTools", "mcp__datamap")
 	start := time.Now()
 	streamPath := filepath.Join(outDir, "transcript.jsonl")
 	r, err := runClaude(args, task, streamPath)
@@ -201,7 +201,7 @@ func Agent(exe, dbPath, model, outDir, task string) (Summary, error) {
 		return Summary{}, err
 	}
 	calls, chars := toolStats(streamPath)
-	s := Summary{Approach: "agent + logmap tools", Model: model, Usage: r.usage(),
+	s := Summary{Approach: "agent + datamap tools", Model: model, Usage: r.usage(),
 		WallSec: time.Since(start).Seconds(), ToolCalls: calls, ToolChars: chars}
 	return s, writeReport(outDir, s, r.Result)
 }
@@ -236,7 +236,7 @@ func toolStats(path string) (calls, chars int) {
 			switch c.Type {
 			case "tool_use":
 				calls++
-				fmt.Fprintf(&trace, "%d. %s %s\n", calls, strings.TrimPrefix(c.Name, "mcp__logmap__"), string(c.Input))
+				fmt.Fprintf(&trace, "%d. %s %s\n", calls, strings.TrimPrefix(c.Name, "mcp__datamap__"), string(c.Input))
 			case "tool_result":
 				var s string
 				if json.Unmarshal(c.Content, &s) == nil {

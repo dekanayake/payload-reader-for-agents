@@ -10,7 +10,7 @@ import (
 	"sort"
 	"strings"
 
-	"logmap/internal/drain"
+	"datamap/internal/drain"
 )
 
 // Slot describes one variable position.

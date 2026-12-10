@@ -11,8 +11,8 @@ import (
 	"slices"
 	"strings"
 
-	"logmap/internal/bench"
-	"logmap/internal/regexcfg"
+	"datamap/internal/bench"
+	"datamap/internal/regexcfg"
 )
 
 const system = `You write Go (RE2) regular expressions that parse log lines into fields.

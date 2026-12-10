@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"logmap/internal/jsonshape"
+	"datamap/internal/jsonshape"
 )
 
 // Format knows how to split a stream into messages and parse one message.

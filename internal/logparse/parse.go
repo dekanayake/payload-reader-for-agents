@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"logmap/internal/drain"
+	"datamap/internal/drain"
 )
 
 // MaxTokens caps very long lines so one giant line can't blow up the tree.

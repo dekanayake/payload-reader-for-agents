@@ -16,10 +16,10 @@ import (
 
 	_ "modernc.org/sqlite"
 
-	"logmap/internal/drain"
-	"logmap/internal/logparse"
-	"logmap/internal/regexcfg"
-	"logmap/internal/regexgen"
+	"datamap/internal/drain"
+	"datamap/internal/logparse"
+	"datamap/internal/regexcfg"
+	"datamap/internal/regexgen"
 )
 
 // Options control the miner.

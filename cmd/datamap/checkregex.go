@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"strings"
 
-	"logmap/internal/index"
+	"datamap/internal/index"
 )
 
 // checkRegex matches every record against its own template's regex and

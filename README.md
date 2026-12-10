@@ -1,6 +1,6 @@
-# logmap: give AI agents a map of a huge log instead of the log
+# datamap: give AI agents a map of a huge log instead of the log
 
-Sending a large log to an LLM is expensive and often impossible. A 25 MB log is about **16.5 million tokens**, far more than any context window. `logmap` reads the log once, with no AI, and builds a small index:
+Sending a large log to an LLM is expensive and often impossible. A 25 MB log is about **16.5 million tokens**, far more than any context window. `datamap` reads the log once, with no AI, and builds a small index:
 
 1. **Templates.** Every line is grouped by its "shape" with the [Drain](https://jiemingzhu.github.io/pub/pjhe_icws2017.pdf) algorithm. Changing values (numbers, IDs, IPs, timestamps) become `<*>`. 145,958 lines become **162 templates** in about 2 seconds.
 2. **Regexes.** Each template also gets a typed regex (`int`, `ip:port`, `datetime`, `enum`, node-ID shape, …) that pulls the values out as named fields. It is checked against every line, and the result is kept in an editable config file.
@@ -43,10 +43,10 @@ On a real 25 MB supercomputer log with 19 known failure types, an agent using th
 You need Go 1.26 or newer. An older Go will download the right version automatically.
 
 ```bash
-git clone https://github.com/dekanayake/log-analyzer-for-agents.git
-cd log-analyzer-for-agents
-go build -o bin/logmap ./cmd/logmap
-bin/logmap            # prints usage
+git clone https://github.com/dekanayake/datamap-for-agents.git
+cd datamap-for-agents
+go build -o bin/datamap ./cmd/datamap
+bin/datamap            # prints usage
 ```
 
 Only for the Claude-powered parts (`bench-*`, `fix-regex`): the [Claude Code CLI](https://code.claude.com) (`claude`), logged in.
@@ -60,19 +60,19 @@ scripts/get-bgl.sh
 
 # 2. Build the index (templates + regexes). Any text log works; one record per line,
 #    indented lines are attached to the line above (stack traces).
-bin/logmap index -log data/bgl_25mb.log -db data/bgl_25mb.db
+bin/datamap index -log data/bgl_25mb.log -db data/bgl_25mb.db
 #  indexed 26214376 bytes, 145958 lines, 145958 records -> 162 templates in 1.9s
 #  regexes: 0 from config, 160 inferred, 2 fallback (slots widened to \S+; run fix-regex) ...
 
 # 3. Look at the map, the same view an agent gets first.
-bin/logmap tool -db data/bgl_25mb.db overview
+bin/datamap tool -db data/bgl_25mb.db overview
 
 # 4. Drill down with any tool (name + JSON arguments).
-bin/logmap tool -db data/bgl_25mb.db get_samples    '{"id":69,"n":3}'
-bin/logmap tool -db data/bgl_25mb.db param_values   '{"id":1}'
-bin/logmap tool -db data/bgl_25mb.db template_regex '{"id":1}'
-bin/logmap tool -db data/bgl_25mb.db extract        '{"id":1,"fields":["s2","s6"],"n":5}'
-bin/logmap tool -db data/bgl_25mb.db grep           '{"pattern":"kernel panic","limit":5}'
+bin/datamap tool -db data/bgl_25mb.db get_samples    '{"id":69,"n":3}'
+bin/datamap tool -db data/bgl_25mb.db param_values   '{"id":1}'
+bin/datamap tool -db data/bgl_25mb.db template_regex '{"id":1}'
+bin/datamap tool -db data/bgl_25mb.db extract        '{"id":1,"fields":["s2","s6"],"n":5}'
+bin/datamap tool -db data/bgl_25mb.db grep           '{"pattern":"kernel panic","limit":5}'
 ```
 
 The index stores the absolute path of the log, so keep the log where it was when you indexed it.
@@ -89,22 +89,22 @@ For files with one JSON object per line, index with `-format jsonl`. Words don't
 
 ```bash
 scripts/get-gharchive.sh            # one hour of GitHub events (26 MB, 11,351 events) -> data/gharchive/gh_25mb.jsonl
-bin/logmap index -format jsonl -log data/gharchive/gh_25mb.jsonl -db data/gharchive/gh.db
+bin/datamap index -format jsonl -log data/gharchive/gh_25mb.jsonl -db data/gharchive/gh.db
 #  indexed 26129991 bytes, 11351 JSON records -> 51 shapes in 736ms
 
-bin/logmap tool -db data/gharchive/gh.db overview
-bin/logmap tool -db data/gharchive/gh.db field_values '{"path":"repo.name","top":5}'          # exact counts, all records
-bin/logmap tool -db data/gharchive/gh.db field_values '{"id":7,"path":"payload.pull_request.merged"}'
-bin/logmap tool -db data/gharchive/gh.db schema       '{"id":47,"prefix":"payload.pull_request.head"}'
-bin/logmap tool -db data/gharchive/gh.db get_samples  '{"id":29,"n":2,"fields":["repo.name","payload.size"]}'
-bin/logmap tool -db data/gharchive/gh.db extract      '{"id":29,"fields":["repo.name","payload.ref"],"n":5}'
+bin/datamap tool -db data/gharchive/gh.db overview
+bin/datamap tool -db data/gharchive/gh.db field_values '{"path":"repo.name","top":5}'          # exact counts, all records
+bin/datamap tool -db data/gharchive/gh.db field_values '{"id":7,"path":"payload.pull_request.merged"}'
+bin/datamap tool -db data/gharchive/gh.db schema       '{"id":47,"prefix":"payload.pull_request.head"}'
+bin/datamap tool -db data/gharchive/gh.db get_samples  '{"id":29,"n":2,"fields":["repo.name","payload.size"]}'
+bin/datamap tool -db data/gharchive/gh.db extract      '{"id":29,"fields":["repo.name","payload.ref"],"n":5}'
 ```
 
 JSON-only tools: **`schema`** (a shape's paths with type, % present and an example) and **`field_values`** (top values of one path, in one shape or across all records; exact up to 300,000 records, sampled beyond; `where` filters by field). `get_samples` and `get_context` show compact `path=value` pairs. `extract` takes field paths. Regexes (`template_regex`, `check-regex`, `fix-regex`) apply to text logs only.
 
 ## Multi-line text messages (SWIFT MT, airline Type B)
 
-Some feeds are text but not one-event-per-line: each message spans several lines, and each line starts with a tag. logmap splits the file into messages, parses each into tagged fields, and then groups them exactly like JSON (kind field = message type, shape = set of tags present). The JSON tools (`schema`, `field_values`, `extract`, `get_samples`) work on them unchanged.
+Some feeds are text but not one-event-per-line: each message spans several lines, and each line starts with a tag. datamap splits the file into messages, parses each into tagged fields, and then groups them exactly like JSON (kind field = message type, shape = set of tags present). The JSON tools (`schema`, `field_values`, `extract`, `get_samples`) work on them unchanged.
 
 | `-format` | message starts at | fields |
 |---|---|---|
@@ -114,13 +114,13 @@ Some feeds are text but not one-event-per-line: each message spans several lines
 Type B timestamps are only day + time (`DDHHMM`), so pass the month with `-base-month YYYY-MM`.
 
 ```bash
-bin/logmap index -format swift-mt -log data/synth/swift_25mb.txt -db data/synth/swift.db
-bin/logmap index -format typeb -base-month 2026-11 -log data/synth/typeb_25mb.txt -db data/synth/typeb.db
+bin/datamap index -format swift-mt -log data/synth/swift_25mb.txt -db data/synth/swift.db
+bin/datamap index -format typeb -base-month 2026-11 -log data/synth/typeb_25mb.txt -db data/synth/typeb.db
 
 # exact counts with filters: path=value, path~text (contains), path (present), !path (missing)
-bin/logmap tool -db data/synth/swift.db field_values '{"path":":59:","where":["msgtype=MT103"]}'   # "... field missing in 17"
-bin/logmap tool -db data/synth/swift.db field_values '{"path":":20:","top":5}'                     # duplicate references
-bin/logmap tool -db data/synth/typeb.db field_values '{"path":"flight.rest","where":["DL.code=75"]}'
+bin/datamap tool -db data/synth/swift.db field_values '{"path":":59:","where":["msgtype=MT103"]}'   # "... field missing in 17"
+bin/datamap tool -db data/synth/swift.db field_values '{"path":":20:","top":5}'                     # duplicate references
+bin/datamap tool -db data/synth/typeb.db field_values '{"path":"flight.rest","where":["DL.code=75"]}'
 ```
 
 `field_values` also reports how many values occur more than once, which shows duplicates directly.
@@ -147,12 +147,12 @@ bin/gensynth -format typeb    -out data/synth/typeb_25mb.txt -truth data/synth/t
 Register the MCP server, using absolute paths:
 
 ```bash
-claude mcp add logmap -- "$PWD/bin/logmap" mcp -db "$PWD/data/bgl_25mb.db"
+claude mcp add datamap -- "$PWD/bin/datamap" mcp -db "$PWD/data/bgl_25mb.db"
 ```
 
-Then ask in a Claude Code session, for example: *"Use the logmap tools to find the significant problems in this log: what failed, where, when, how often, and the likely root cause."*
+Then ask in a Claude Code session, for example: *"Use the datamap tools to find the significant problems in this log: what failed, where, when, how often, and the likely root cause."*
 
-Any MCP client works. The server is `bin/logmap mcp -db FILE` over stdio.
+Any MCP client works. The server is `bin/datamap mcp -db FILE` over stdio.
 
 ## Scaling to very large files
 
@@ -160,12 +160,12 @@ Measured on a 12-core laptop (Apple SSD, 17 GB RAM):
 
 | test | data | time | speed |
 |---|---|---|---|
-| `logmap index` today (one core: Drain + regex check + SQLite row per line) | BGL 743 MB, 4,747,963 lines | 90 s | 8.3 MB/s |
+| `datamap index` today (one core: Drain + regex check + SQLite row per line) | BGL 743 MB, 4,747,963 lines | 90 s | 8.3 MB/s |
 | one `rg` pass with all 359 template regexes, 14 files in parallel | 10.4 GB (14 × BGL), 66,471,482 lines | 6.4 s | **1.6 GB/s** (~190 MB/s per core), 100% of lines matched |
 
 The second row is the plan for large files. Learn templates from a random sample. Match every line against those known templates with a fast multi-pattern scan in parallel, storing only counts and offsets. Run full Drain only on the lines no template matches (about 1% with a 1% sample). Sampling alone isn't enough: in BGL, a 10% sample still missed a real failure that appears on 1 line.
 
-At 1.6 GB/s, 1 TB takes about 10 minutes. 5 minutes needs about 3.3 GB/s: roughly 18–24 cores and storage that sustains that read speed. These figures are a best case: the 10.4 GB fit in RAM (so the disk was barely tested), the content repeated, `rg` only counted matches, and there were no leftovers. The parallel scanner is not built into logmap yet.
+At 1.6 GB/s, 1 TB takes about 10 minutes. 5 minutes needs about 3.3 GB/s: roughly 18–24 cores and storage that sustains that read speed. These figures are a best case: the 10.4 GB fit in RAM (so the disk was barely tested), the content repeated, `rg` only counted matches, and there were no leftovers. The parallel scanner is not built into datamap yet.
 
 ## Commands
 
@@ -244,7 +244,7 @@ You have three options, and all of them save through the same every-line check.
 
 ```bash
 # A. Automatic: Claude writes them (headless), Go verifies, retries up to 3 times.
-bin/logmap fix-regex -db data/bgl_25mb.db
+bin/datamap fix-regex -db data/bgl_25mb.db
 
 # B. Interactive: in Claude Code, run the bundled skill (.claude/skills/fix-log-regex/SKILL.md)
 #    On a jsonl / swift-mt / typeb index the skill instead walks through parsing problems
@@ -252,9 +252,9 @@ bin/logmap fix-regex -db data/bgl_25mb.db
 /fix-log-regex
 
 # C. By hand.
-bin/logmap regex-todo -db data/bgl_25mb.db                 # what needs fixing, with example lines
-bin/logmap regex-set  -db data/bgl_25mb.db -id 149 -source manual -regex '^\s*(?P<s0>...)...$'
-bin/logmap check-regex -db data/bgl_25mb.db                # expect 100%
+bin/datamap regex-todo -db data/bgl_25mb.db                 # what needs fixing, with example lines
+bin/datamap regex-set  -db data/bgl_25mb.db -id 149 -source manual -regex '^\s*(?P<s0>...)...$'
+bin/datamap check-regex -db data/bgl_25mb.db                # expect 100%
 ```
 
 `regex-set` rejects a regex that doesn't compile, that changes the named groups (`s0…sN`, same order), or that misses even one line. Nothing is saved in those cases.
@@ -265,28 +265,28 @@ The index (`*.db`) is a single SQLite file built entirely from the log, so you c
 
 ```bash
 # What's in it: size, row counts, metadata, regex sources
-bin/logmap db-info -db data/bgl_25mb.db
+bin/datamap db-info -db data/bgl_25mb.db
 
 # Backup: consistent snapshot (SQLite VACUUM INTO) + copy of the regex config
-bin/logmap db-backup -db data/bgl_25mb.db                   # -> backups/bgl_25mb-YYYYMMDD-HHMMSS.db
+bin/datamap db-backup -db data/bgl_25mb.db                   # -> backups/bgl_25mb-YYYYMMDD-HHMMSS.db
                                                             #    backups/regex-YYYYMMDD-HHMMSS.json
-bin/logmap db-backup -db data/bgl_25mb.db -out /some/dir
+bin/datamap db-backup -db data/bgl_25mb.db -out /some/dir
 
-# Restore (checks the file is a logmap index first)
-bin/logmap db-restore -db data/bgl_25mb.db -from backups/bgl_25mb-20261209-153259.db
-bin/logmap db-restore -db data/bgl_25mb.db -from backups/bgl_25mb-20261209-153259.db \
+# Restore (checks the file is a datamap index first)
+bin/datamap db-restore -db data/bgl_25mb.db -from backups/bgl_25mb-20261209-153259.db
+bin/datamap db-restore -db data/bgl_25mb.db -from backups/bgl_25mb-20261209-153259.db \
                       -from-config backups/regex-20261209-153259.json      # also restore regexes
 
 # Export as plain files
-bin/logmap db-export -db data/bgl_25mb.db                   # -> export/meta.json, templates.csv, regex_misses.csv
-bin/logmap db-export -db data/bgl_25mb.db -records          # + records.csv (one row per log line: template, offset, time)
+bin/datamap db-export -db data/bgl_25mb.db                   # -> export/meta.json, templates.csv, regex_misses.csv
+bin/datamap db-export -db data/bgl_25mb.db -records          # + records.csv (one row per log line: template, offset, time)
 
 # Clear / reset: deletes the index file. The log and config/regex.json are not touched.
-bin/logmap db-reset -db data/bgl_25mb.db -yes               # refuses without -yes
-bin/logmap index -log data/bgl_25mb.log -db data/bgl_25mb.db  # rebuild
+bin/datamap db-reset -db data/bgl_25mb.db -yes               # refuses without -yes
+bin/datamap index -log data/bgl_25mb.log -db data/bgl_25mb.db  # rebuild
 
 # Full reset, including the regex fixes. Back up first; this loses Claude/manual regexes.
-bin/logmap db-backup -db data/bgl_25mb.db
+bin/datamap db-backup -db data/bgl_25mb.db
 rm config/regex.json
 ```
 
@@ -306,25 +306,25 @@ Both benchmarks call Claude through `claude -p` with no built-in tools, no setti
 
 ```bash
 scripts/get-bgl.sh
-bin/logmap index -log data/bgl_25mb.log -db data/bgl_25mb.db
+bin/datamap index -log data/bgl_25mb.log -db data/bgl_25mb.db
 
 # SWIFT / Type B benchmark (synthetic)
-bin/logmap bench-agent -db data/synth/swift.db -model claude-opus-5-5 -task tasks/swift.txt -out runs/swift-agent-opus
+bin/datamap bench-agent -db data/synth/swift.db -model claude-opus-5-5 -task tasks/swift.txt -out runs/swift-agent-opus
 scripts/grade_checks.py data/synth/swift_truth.json runs/swift-*/report.md
 
 # JSON benchmark
 scripts/get-gharchive.sh
-bin/logmap index -format jsonl -log data/gharchive/gh_25mb.jsonl -db data/gharchive/gh.db
-bin/logmap bench-agent -db data/gharchive/gh.db -model claude-opus-5-5 -task tasks/gharchive.txt -out runs/gh-agent-opus
+bin/datamap index -format jsonl -log data/gharchive/gh_25mb.jsonl -db data/gharchive/gh.db
+bin/datamap bench-agent -db data/gharchive/gh.db -model claude-opus-5-5 -task tasks/gharchive.txt -out runs/gh-agent-opus
 scripts/grade_gh.py runs/gh-*/report.md
 
-# Agent with only the logmap tools
-bin/logmap bench-agent -db data/bgl_25mb.db -model claude-opus-5-5 -out runs/agent-opus
+# Agent with only the datamap tools
+bin/datamap bench-agent -db data/bgl_25mb.db -model claude-opus-5-5 -out runs/agent-opus
 
 # Whole log: ~164 chunks of 160 KB (kept under 100K tokens each), then one merge call.
 # Finished chunks are cached in OUT/chunks, so an interrupted run resumes.
 # Uses ~16.5M input tokens. On a Claude subscription this can use up a 5-hour usage limit.
-bin/logmap bench-baseline -log data/bgl_25mb.log -model claude-haiku-5-5 -out runs/baseline-haiku
+bin/datamap bench-baseline -log data/bgl_25mb.log -model claude-haiku-5-5 -out runs/baseline-haiku
 
 # Score: how many of the 19 hidden alert types each final answer names
 scripts/grade.sh runs/*/report.md
@@ -352,8 +352,8 @@ The task (`tasks/gharchive.txt`) asks for exact numbers: count per event type, t
 
 | run | model | total input tokens | output | cost | score |
 |---|---|---|---|---|---|
-| agent + logmap tools | Haiku 5.5 | 46,808 | 4,249 | $0.0051 | 28/29 |
-| agent + logmap tools | Opus 5.5 | 43,357 | 2,634 | $0.152 | 29/29 |
+| agent + datamap tools | Haiku 5.5 | 46,808 | 4,249 | $0.0051 | 28/29 |
+| agent + datamap tools | Opus 5.5 | 43,357 | 2,634 | $0.152 | 29/29 |
 
 These runs used an earlier index in which both models reported 35 pushes without commits; the true number is 43. 8 pushes with an empty commit list had been merged into the main PushEvent shape. The required-field rule (see the messages section) now puts them in their own shape (35 + 8). The grader checks that the anomaly is mentioned, not its count.
 

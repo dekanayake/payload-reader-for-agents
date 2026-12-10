@@ -1,4 +1,4 @@
-module logmap
+module datamap
 
 go 1.26.0
 

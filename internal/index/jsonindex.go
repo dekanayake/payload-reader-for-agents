@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"logmap/internal/jsonshape"
-	"logmap/internal/logparse"
-	"logmap/internal/textmsg"
+	"datamap/internal/jsonshape"
+	"datamap/internal/logparse"
+	"datamap/internal/textmsg"
 )
 
 // invalidID is the template id for lines that are not valid JSON (ids of

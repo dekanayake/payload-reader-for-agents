@@ -4,7 +4,7 @@
 #
 #   data/bgl_25mb.log                labels removed (what Claude sees)
 #   data/ground_truth/labels.tsv     line number -> alert label ("-" = normal)
-#   data/ground_truth/answer_key.txt (written later by: logmap index + this script's last step)
+#   data/ground_truth/answer_key.txt (written later by: datamap index + this script's last step)
 #
 # Source: Loghub, https://github.com/logpai/loghub (Zenodo record 8196385).
 # The data is not redistributed in this repository.

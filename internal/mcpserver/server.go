@@ -9,7 +9,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"logmap/internal/query"
+	"datamap/internal/query"
 )
 
 // Tool is one tool usable from MCP or the command line.
@@ -64,7 +64,7 @@ func Tools(e *query.Engine) []Tool {
 
 // Serve runs an MCP server over stdio.
 func Serve(ctx context.Context, e *query.Engine) error {
-	s := mcp.NewServer(&mcp.Implementation{Name: "logmap", Version: "0.1.0"}, nil)
+	s := mcp.NewServer(&mcp.Implementation{Name: "datamap", Version: "0.1.0"}, nil)
 	for _, t := range Tools(e) {
 		t.register(s)
 	}

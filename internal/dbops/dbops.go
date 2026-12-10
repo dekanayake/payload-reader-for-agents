@@ -1,7 +1,7 @@
-// Package dbops: info, backup, restore, export and reset for a logmap index.
+// Package dbops: info, backup, restore, export and reset for a datamap index.
 //
 // The index is fully derived from the log file, so it can always be rebuilt
-// with `logmap index`. The regex config (config/regex.json) is NOT derived: it
+// with `datamap index`. The regex config (config/regex.json) is NOT derived: it
 // holds regexes fixed by Claude or by hand, so backups include it.
 package dbops
 
@@ -34,7 +34,7 @@ func openExisting(dbPath string) (*sql.DB, error) {
 	var n int
 	if err := db.QueryRow("SELECT COUNT(*) FROM meta").Scan(&n); err != nil {
 		db.Close()
-		return nil, fmt.Errorf("%s is not a logmap index: %w", dbPath, err)
+		return nil, fmt.Errorf("%s is not a datamap index: %w", dbPath, err)
 	}
 	return db, nil
 }
@@ -108,7 +108,7 @@ func Backup(dbPath, cfgPath, dir string) ([]string, error) {
 	return out, nil
 }
 
-// Restore replaces the index with a backup (after checking it is a logmap
+// Restore replaces the index with a backup (after checking it is a datamap
 // index) and, if given, the regex config with a config backup.
 func Restore(dbPath, fromDB, cfgPath, fromCfg string) error {
 	src, err := openExisting(fromDB)
@@ -237,7 +237,7 @@ func writeCSV(db *sql.DB, query, path string) error {
 }
 
 // Reset deletes the index file (and SQLite side files). The log and the regex
-// config are not touched; rebuild with `logmap index`.
+// config are not touched; rebuild with `datamap index`.
 func Reset(dbPath string) error {
 	if _, err := os.Stat(dbPath); errors.Is(err, os.ErrNotExist) {
 		return fmt.Errorf("%s does not exist; nothing to reset", dbPath)

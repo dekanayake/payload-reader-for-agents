@@ -12,7 +12,7 @@ import (
 	"slices"
 	"strings"
 
-	"logmap/internal/regexcfg"
+	"datamap/internal/regexcfg"
 )
 
 type env struct {
@@ -28,7 +28,7 @@ func open(dbPath, cfgPath string) (*env, error) {
 	}
 	var logPath string
 	if err := db.QueryRow("SELECT value FROM meta WHERE key='log_path'").Scan(&logPath); err != nil {
-		return nil, fmt.Errorf("not a logmap index: %w", err)
+		return nil, fmt.Errorf("not a datamap index: %w", err)
 	}
 	f, err := os.Open(logPath)
 	if err != nil {

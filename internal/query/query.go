@@ -14,9 +14,9 @@ import (
 	"strconv"
 	"strings"
 
-	"logmap/internal/drain"
-	"logmap/internal/index"
-	"logmap/internal/logparse"
+	"datamap/internal/drain"
+	"datamap/internal/index"
+	"datamap/internal/logparse"
 )
 
 // MaxOut caps every tool result.

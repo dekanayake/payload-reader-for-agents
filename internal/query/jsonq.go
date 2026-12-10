@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"logmap/internal/jsonshape"
-	"logmap/internal/textmsg"
+	"datamap/internal/jsonshape"
+	"datamap/internal/textmsg"
 )
 
 // isJSON reports whether records are field-based (JSON lines or parsed text

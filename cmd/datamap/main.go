@@ -1,4 +1,4 @@
-// logmap: index a large log with Drain, expose drill-down tools to an agent,
+// datamap: index a large log with Drain, expose drill-down tools to an agent,
 // and benchmark the token cost against sending the whole log.
 package main
 
@@ -10,32 +10,32 @@ import (
 	"path/filepath"
 	"time"
 
-	"logmap/internal/bench"
-	"logmap/internal/dbops"
-	"logmap/internal/index"
-	"logmap/internal/mcpserver"
-	"logmap/internal/query"
-	"logmap/internal/regexfix"
-	"logmap/internal/textmsg"
+	"datamap/internal/bench"
+	"datamap/internal/dbops"
+	"datamap/internal/index"
+	"datamap/internal/mcpserver"
+	"datamap/internal/query"
+	"datamap/internal/regexfix"
+	"datamap/internal/textmsg"
 )
 
 const usage = `usage:
-  logmap index -log FILE -db FILE -format jsonl [-json-sim 0.8]     JSON lines: group by kind fields + field paths
-  logmap index -log FILE -db FILE -format swift-mt|typeb [-base-month 2026-11]   multi-line text messages by tag set
-  logmap index -log FILE -db FILE [-regex-config config/regex.json] [-depth 4] [-sim 0.8] [-max-children 100]
-  logmap fix-regex -db FILE [-regex-config config/regex.json] [-fix-model claude-opus-5-5] [-id N] [-max 20]
-  logmap tool  -db FILE NAME ['{"json":"args"}']      run one tool and print its output
-  logmap regex-todo -db FILE [-id N]                   fallback templates + lines, for writing a regex
-  logmap regex-set  -db FILE -id N -regex RE [-source claude|manual]   verify on every line, save if all match
-  logmap db-info    -db FILE                           size, row counts, metadata
-  logmap db-backup  -db FILE [-out backups]            snapshot index + regex config (timestamped)
-  logmap db-restore -db FILE -from BACKUP.db [-from-config regex-STAMP.json]
-  logmap db-export  -db FILE [-out export] [-records]  meta.json, templates.csv, regex_misses.csv (+records.csv)
-  logmap db-reset   -db FILE -yes                      delete the index (log + regex config untouched)
-  logmap check-regex -db FILE                          test every line against its template's regex
-  logmap mcp   -db FILE                                MCP server on stdio
-  logmap bench-agent    -db FILE -model M -out DIR [-task FILE]
-  logmap bench-baseline -log FILE -model M -out DIR [-chunk-bytes 160000] [-parallel 8] [-max-chunks 0] [-task FILE]
+  datamap index -log FILE -db FILE -format jsonl [-json-sim 0.8]     JSON lines: group by kind fields + field paths
+  datamap index -log FILE -db FILE -format swift-mt|typeb [-base-month 2026-11]   multi-line text messages by tag set
+  datamap index -log FILE -db FILE [-regex-config config/regex.json] [-depth 4] [-sim 0.8] [-max-children 100]
+  datamap fix-regex -db FILE [-regex-config config/regex.json] [-fix-model claude-opus-5-5] [-id N] [-max 20]
+  datamap tool  -db FILE NAME ['{"json":"args"}']      run one tool and print its output
+  datamap regex-todo -db FILE [-id N]                   fallback templates + lines, for writing a regex
+  datamap regex-set  -db FILE -id N -regex RE [-source claude|manual]   verify on every line, save if all match
+  datamap db-info    -db FILE                           size, row counts, metadata
+  datamap db-backup  -db FILE [-out backups]            snapshot index + regex config (timestamped)
+  datamap db-restore -db FILE -from BACKUP.db [-from-config regex-STAMP.json]
+  datamap db-export  -db FILE [-out export] [-records]  meta.json, templates.csv, regex_misses.csv (+records.csv)
+  datamap db-reset   -db FILE -yes                      delete the index (log + regex config untouched)
+  datamap check-regex -db FILE                          test every line against its template's regex
+  datamap mcp   -db FILE                                MCP server on stdio
+  datamap bench-agent    -db FILE -model M -out DIR [-task FILE]
+  datamap bench-baseline -log FILE -model M -out DIR [-chunk-bytes 160000] [-parallel 8] [-max-chunks 0] [-task FILE]
 `
 
 func main() {
@@ -184,11 +184,11 @@ func main() {
 		}
 	case "db-reset":
 		if !*yes {
-			err = fmt.Errorf("db-reset deletes %s; re-run with -yes (take a backup first: logmap db-backup -db %s)", *dbPath, *dbPath)
+			err = fmt.Errorf("db-reset deletes %s; re-run with -yes (take a backup first: datamap db-backup -db %s)", *dbPath, *dbPath)
 			break
 		}
 		if err = dbops.Reset(abs(*dbPath)); err == nil {
-			fmt.Printf("deleted %s (log file and %s untouched); rebuild with: logmap index -log LOG -db %s\n", *dbPath, *regexCfg, *dbPath)
+			fmt.Printf("deleted %s (log file and %s untouched); rebuild with: datamap index -log LOG -db %s\n", *dbPath, *regexCfg, *dbPath)
 		}
 	case "check-regex":
 		err = checkRegex(abs(*dbPath))
