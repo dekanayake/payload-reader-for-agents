@@ -20,12 +20,12 @@ Run `gofmt -w` on Go files you change. A change to parsing or grouping needs an 
 ## Using the tool on a file
 
 ```bash
-bin/datamap index -log FILE -db FILE.db [-format lines|jsonl|swift-mt|typeb]
+bin/datamap index -log FILE -db FILE.db [-format auto|lines|jsonl|swift-mt|typeb]
 bin/datamap tool -db FILE.db overview '{}'          # start here
 bin/datamap tool -db FILE.db list_templates '{"sort":"score"}'
 ```
 
-The same tools are available over MCP: `bin/datamap mcp -db FILE.db` (stdio).
+Over MCP (stdio), start `bin/datamap mcp` with no arguments: call `index_file` with a file path first, then the query tools. `-allow DIR,DIR` limits which files it may read. Setup for each agent is in README.md, "Use it from an AI agent".
 
 ## Skills
 

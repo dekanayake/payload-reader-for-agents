@@ -7,10 +7,14 @@
 #   --version vX.Y.Z   install that release instead of the latest
 #   --dir DIR          install into DIR instead of ~/.local/bin
 #   --uninstall        remove the datamap binary from DIR
+#   --purge            with --uninstall: also delete the indexes the MCP
+#                      server made (~/Library/Caches/datamap on macOS,
+#                      ~/.cache/datamap on Linux)
 #
 # The script never uses sudo. It downloads the release archive and
 # checksums.txt from GitHub Releases, checks the SHA-256 before installing,
-# and only ever writes or deletes DIR/datamap.
+# and only ever writes or deletes DIR/datamap (plus the cache folder above
+# with --purge).
 set -eu
 
 REPO="dekanayake/payload-reader-for-agents"
@@ -19,6 +23,7 @@ BASE_URL="${DATAMAP_BASE_URL:-https://github.com/$REPO/releases/download}"
 dir="${DATAMAP_INSTALL_DIR:-$HOME/.local/bin}"
 version=""
 action="install"
+purge=""
 
 say() { printf '%s\n' "$*"; }
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
@@ -31,6 +36,7 @@ Install or uninstall datamap (https://github.com/$REPO).
   --version vX.Y.Z   install that release instead of the latest
   --dir DIR          install into DIR instead of ~/.local/bin
   --uninstall        remove the datamap binary from DIR
+  --purge            with --uninstall: also delete the indexes the MCP server made
 USAGE
 }
 
@@ -41,12 +47,32 @@ while [ $# -gt 0 ]; do
 	--dir) [ $# -ge 2 ] || die "--dir needs a value"; dir="$2"; shift 2 ;;
 	--dir=*) dir="${1#*=}"; shift ;;
 	--uninstall) action="uninstall"; shift ;;
+	--purge) purge=1; shift ;;
 	-h | --help) usage; exit 0 ;;
 	*) die "unknown option: $1 (see --help)" ;;
 	esac
 done
 
 target="$dir/datamap"
+[ -z "$purge" ] || [ "$action" = uninstall ] || die "--purge only goes with --uninstall"
+
+# Same folder as Go's os.UserCacheDir()/datamap, where `datamap mcp` keeps indexes.
+cache_dir() {
+	if [ "$(uname -s)" = Darwin ]; then
+		printf '%s\n' "$HOME/Library/Caches/datamap"
+	else
+		printf '%s\n' "${XDG_CACHE_HOME:-$HOME/.cache}/datamap"
+	fi
+}
+
+purge_cache() {
+	c=$(cache_dir)
+	case "$c" in */datamap) ;; *) die "unexpected cache folder $c; not deleting it" ;; esac
+	if [ -d "$c" ]; then
+		rm -rf "$c"
+		say "Removed the indexes the MCP server made: $c"
+	fi
+}
 
 uninstall() {
 	if [ ! -e "$target" ]; then
@@ -56,6 +82,7 @@ uninstall() {
 		elif command -v datamap >/dev/null 2>&1; then
 			say "Another copy is on your PATH at $(command -v datamap); rerun with --dir $(dirname "$(command -v datamap)")"
 		fi
+		[ -z "$purge" ] || purge_cache
 		exit 0
 	fi
 	# Only delete a file that is really datamap. Check its contents for the
@@ -65,7 +92,12 @@ uninstall() {
 	fi
 	rm -f "$target"
 	say "Removed $target."
-	say "Indexes (.db), regex configs and exports you created are your files and were not touched."
+	if [ -n "$purge" ]; then
+		purge_cache
+	elif [ -d "$(cache_dir)" ]; then
+		say "Indexes the MCP server made are still in $(cache_dir); rerun with --uninstall --purge to delete them."
+	fi
+	say "Indexes, regex configs and exports you made yourself with -db/-out are your files and were not touched."
 }
 
 install() {

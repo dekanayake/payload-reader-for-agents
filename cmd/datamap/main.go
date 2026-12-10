@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/dekanayake/payload-reader-for-agents/internal/bench"
@@ -37,7 +38,7 @@ const usage = `usage:
   datamap db-export  -db FILE [-out export] [-records]  meta.json, templates.csv, regex_misses.csv (+records.csv)
   datamap db-reset   -db FILE -yes                      delete the index (log + regex config untouched)
   datamap check-regex -db FILE                          test every line against its template's regex
-  datamap mcp   -db FILE                                MCP server on stdio
+  datamap mcp   [-db FILE] [-allow DIR,DIR] [-index-dir DIR]   MCP server on stdio; the agent indexes files with index_file
   datamap bench-agent    -db FILE -model M -out DIR [-task FILE]
   datamap bench-baseline -log FILE -model M -out DIR [-chunk-bytes 160000] [-parallel 8] [-max-chunks 0] [-task FILE]
 `
@@ -58,11 +59,13 @@ func main() {
 	fs := flag.NewFlagSet(os.Args[1], flag.ExitOnError)
 	logPath := fs.String("log", "", "log file")
 	dbPath := fs.String("db", "", "index database")
+	indexDir := fs.String("index-dir", mcpserver.DefaultIndexDir(), "mcp: where index_file stores indexes")
+	allow := fs.String("allow", "", "mcp: comma-separated folders; index_file and open_index may only read files under them (default: any file you can read)")
 	depth := fs.Int("depth", 4, "drain tree depth")
 	sim := fs.Float64("sim", 0.8, "drain similarity threshold")
 	maxChildren := fs.Int("max-children", 100, "drain max children per node")
 	taskFile := fs.String("task", "", "bench: file with the question to ask (default: find problems in a log)")
-	format := fs.String("format", "lines", "index: lines (text logs), jsonl (one JSON object per line), swift-mt (SWIFT FIN MT messages), typeb (IATA Type B: MVT, LDM, DIV, ...)")
+	format := fs.String("format", "lines", "index: auto (detect), lines (text logs), jsonl (one JSON object per line), swift-mt (SWIFT FIN MT messages), typeb (IATA Type B: MVT, LDM, DIV, ...)")
 	baseMonth := fs.String("base-month", "", "typeb: YYYY-MM for DDHHMM timestamps (default: current month)")
 	jsonSim := fs.Float64("json-sim", 0.8, "jsonl: field-set overlap (Jaccard) needed to join a shape")
 	regexCfg := fs.String("regex-config", "config/regex.json", "template regex config (JSON)")
@@ -112,6 +115,12 @@ func main() {
 	switch os.Args[1] {
 	case "index":
 		var st index.Stats
+		if *format == "auto" {
+			if *format, err = index.DetectFormat(abs(*logPath)); err != nil {
+				break
+			}
+			fmt.Println("detected format:", *format)
+		}
 		if tf, ok := textmsg.Lookup(*format, parseMonth(*baseMonth)); ok {
 			st, err = index.BuildText(abs(*logPath), abs(*dbPath), *jsonSim, tf)
 			if err == nil {
@@ -137,7 +146,7 @@ func main() {
 		if e, err = query.Open(abs(*dbPath)); err == nil {
 			args := []byte(fs.Arg(1))
 			var s string
-			if s, err = mcpserver.Call(e, fs.Arg(0), args); err == nil {
+			if s, err = mcpserver.Call(mcpserver.WithEngine(e), fs.Arg(0), args); err == nil {
 				fmt.Println(s)
 			}
 		}
@@ -205,10 +214,17 @@ func main() {
 	case "check-regex":
 		err = checkRegex(abs(*dbPath))
 	case "mcp":
-		var e *query.Engine
-		if e, err = query.Open(abs(*dbPath)); err == nil {
-			err = mcpserver.Serve(context.Background(), e)
+		var s *mcpserver.Session
+		if s, err = mcpserver.NewSession(abs(*indexDir), strings.Split(*allow, ",")); err != nil {
+			break
 		}
+		if *dbPath != "" { // optional: start with this index open
+			if err = s.Open(abs(*dbPath)); err != nil {
+				break
+			}
+		}
+		err = mcpserver.Serve(context.Background(), s, version)
+		s.Close()
 	case "bench-agent":
 		exe, _ := os.Executable()
 		var s bench.Summary

@@ -102,17 +102,17 @@ gh attestation verify datamap_0.1.0_darwin_arm64.tar.gz --repo dekanayake/payloa
 
 ### Uninstall
 
-`datamap` is one file. It keeps no settings, cache or background service; the only other files are the indexes (`.db`), regex configs and exports you created, and uninstalling never deletes those.
+`datamap` is one file with no settings or background service. The MCP server keeps the indexes it makes in your cache folder (`~/Library/Caches/datamap` on macOS, `~/.cache/datamap` on Linux); the install script's `--purge` deletes them, or delete the folder yourself. Indexes, regex configs and exports you made with `-db`/`-out` are your files, and uninstalling never deletes those.
 
 | installed with | uninstall |
 |---|---|
-| install script | `curl -fsSL https://raw.githubusercontent.com/dekanayake/payload-reader-for-agents/main/install.sh \| sh -s -- --uninstall` (add `--dir DIR` if you used one) |
+| install script | `curl -fsSL https://raw.githubusercontent.com/dekanayake/payload-reader-for-agents/main/install.sh \| sh -s -- --uninstall --purge` (`--purge` also deletes the MCP server's indexes; add `--dir DIR` if you used one) |
 | Homebrew | `brew uninstall datamap && brew untap dekanayake/payload-reader-for-agents` |
 | Windows | delete `datamap.exe` |
 | `go install` | `rm "$(go env GOPATH)/bin/datamap"` |
 | from source | delete the cloned folder |
 
-If you connected it to an agent, also remove the MCP entry, e.g. `claude mcp remove datamap`.
+If you connected it to an agent, also remove the MCP entry: `claude mcp remove datamap`, `codex mcp remove datamap`, or delete the `datamap` entry from the client's JSON file.
 
 ## Quick start
 
@@ -207,15 +207,49 @@ bin/gensynth -format typeb    -out data/synth/typeb_25mb.txt -truth data/synth/t
 
 ## Use it from an AI agent
 
-Any MCP client works. The server is `bin/datamap mcp -db FILE` over stdio; use absolute paths. For example, in Claude Code:
+`datamap` talks to agents over MCP (Model Context Protocol, the open standard most AI agents use for tools). Add the server once; the agent then indexes whatever file you ask about with the `index_file` tool, so there is no per-file setup:
 
+> *"Index /var/log/app/server.log and tell me what went wrong between 10:00 and 11:00: what failed, where, how often, and the likely cause."*
+
+The server is the command `datamap mcp` over stdio. Use the full path from `which datamap` if the agent can't find it (desktop apps often don't see `~/.local/bin`).
+
+**Claude Code:**
 ```bash
-claude mcp add datamap -- "$PWD/bin/datamap" mcp -db "$PWD/data/bgl_25mb.db"
+claude mcp add datamap -- datamap mcp
 ```
 
-Then ask, for example: *"Use the datamap tools to find the significant problems in this log: what failed, where, when, how often, and the likely root cause."*
+**Codex** (CLI, IDE extension and app share this):
+```bash
+codex mcp add datamap -- datamap mcp
+```
+or in `~/.codex/config.toml`:
+```toml
+[mcp_servers.datamap]
+command = "datamap"
+args = ["mcp"]
+```
 
-Agents without MCP can call the same tools from the shell: `bin/datamap tool -db FILE NAME '{"json":"args"}'`.
+**VS Code (GitHub Copilot)**, in `.vscode/mcp.json`:
+```json
+{ "servers": { "datamap": { "type": "stdio", "command": "datamap", "args": ["mcp"] } } }
+```
+
+**Cursor** (`.cursor/mcp.json`), **Gemini CLI** (`~/.gemini/settings.json`), **Claude Desktop** (`claude_desktop_config.json`), **Windsurf** and most other clients:
+```json
+{ "mcpServers": { "datamap": { "command": "datamap", "args": ["mcp"] } } }
+```
+
+Options, added after `mcp` in any of the above:
+
+| option | what it does |
+|---|---|
+| `-allow DIR,DIR` | Only files under these folders may be indexed or opened (symlinks are resolved first). Recommended when the agent also reads untrusted text, see [Security](#security). |
+| `-db FILE` | Start with this index already open. |
+| `-index-dir DIR` | Where `index_file` keeps indexes. Default: your cache folder, `~/Library/Caches/datamap/indexes` on macOS and `~/.cache/datamap/indexes` on Linux. |
+
+Indexes are reused while a file is unchanged, and rebuilt when its size or modification time changes. `list_indexes` shows them and `open_index` switches between them.
+
+**Agents without MCP** can call the same tools from the shell: `datamap tool -db FILE NAME '{"json":"args"}'`, after `datamap index -log FILE -db FILE -format auto`.
 
 **Skill and agent instructions.** The repair skill is at `.agents/skills/fix-parsing/SKILL.md`, in the open `SKILL.md` format. `.claude/skills/fix-parsing` is a symlink to it, so Claude Code finds it too. If your agent looks for skills somewhere else (for example `.github/skills/`), link or copy the folder there. `AGENTS.md` has build, test and usage notes for coding agents; `CLAUDE.md` imports it.
 
@@ -238,9 +272,9 @@ At 1.6 GB/s, 1 TB takes about 10 minutes. 5 minutes needs about 3.3 GB/s: roughl
 |---|---|
 | `version` | Print the version. |
 | `index -log FILE -db FILE [-regex-config config/regex.json] [-sim 0.8] [-depth 4] [-max-children 100]` | Build the index: Drain templates, per-line positions, scores, regexes. Overwrites `-db`. |
-| `index -format jsonl\|swift-mt\|typeb -log FILE -db FILE [-json-sim 0.8] [-base-month YYYY-MM]` | Build a field-based index (shapes instead of templates, no regexes). `-base-month` is for Type B, whose timestamps have no month. |
+| `index -format auto\|jsonl\|swift-mt\|typeb -log FILE -db FILE [-json-sim 0.8] [-base-month YYYY-MM]` | Build a field-based index (shapes instead of templates, no regexes). `-base-month` is for Type B, whose timestamps have no month. |
 | `tool -db FILE NAME '{json}'` | Run one agent tool from the shell. |
-| `mcp -db FILE` | MCP server on stdio, for Claude Code or other MCP clients. |
+| `mcp [-db FILE] [-allow DIR,DIR] [-index-dir DIR]` | MCP server on stdio for any MCP client; the agent picks files with `index_file`. See [Use it from an AI agent](#use-it-from-an-ai-agent). |
 | `check-regex -db FILE` | Test every line against its template's regex and report misses. Text-log indexes only, like the next three; on other formats they refuse. |
 | `regex-todo -db FILE [-id N]` | Show fallback templates with sample lines and the lines their regex rejected. |
 | `regex-set -db FILE -id N -regex RE [-source agent\|claude\|manual]` | Test a regex on every line of template N; save it only if all of them match. |
@@ -255,10 +289,13 @@ At 1.6 GB/s, 1 TB takes about 10 minutes. 5 minutes needs about 3.3 GB/s: roughl
 
 ## Agent tools
 
-Each tool returns short plain text (cheaper than JSON), capped at about 12K characters.
+Each tool returns short plain text (cheaper than JSON), capped at about 12K characters. The first three choose the file; the rest work on the open index.
 
 | tool | answers |
 |---|---|
+| `index_file` | Index a file by path (format detected, or `format=`), make it the open index and return its overview. Reuses the index if the file is unchanged. |
+| `open_index` | Switch to an index made earlier. |
+| `list_indexes` | The indexes made so far, the file each came from, and which is open. |
 | `overview` | Size and time range, plus the **whole template map** when there are ≤ 300 templates (otherwise the top 10). |
 | `list_templates` | Templates sorted by `score` (severity words + rarity + burstiness + late first appearance), `count`, `rare` or `first_seen`; `contains=` filters by text. |
 | `get_samples` | Real lines of one template, spread evenly over time or within a time range. Field-based indexes show compact `path=value` pairs (`fields=` picks them). |
@@ -449,8 +486,9 @@ Opus found every planted SWIFT problem with exact counts. On Type B it found 18 
 
 - **Local only.** Indexing and the tools make no network calls. The MCP server talks over stdio (standard input/output with the agent that started it); it does not open a port.
 - **Logs are untrusted text.** The tools return raw lines to the agent, and a log can contain text written by anyone (user agents, error messages, payload fields). An agent could treat such text as instructions (prompt injection). Give an agent that reads untrusted logs only the tools it needs. `fix-regex` and the benchmarks run `claude` with no built-in tools for this reason, and every regex an agent proposes is checked against every line before it is saved.
-- **Only open indexes you built.** An index stores the path of the file it was built from, and the tools read that file. An index from someone else could point at another file on your machine.
-- **Indexes contain your data.** Template text and JSON example values come from the file. Treat `.db` files, exports and backups like the log itself.
+- **The agent chooses which files to read.** `index_file` reads any file you can read, and the tools then show its contents to the agent. Your MCP client normally asks before each tool call, but if the agent also reads untrusted text (a log, a web page), start the server with `-allow DIR,DIR` so only those folders can be read. The check resolves symlinks and `..` first, and also applies to `open_index`.
+- **Only open indexes you built.** An index stores the path of the file it was built from, and the tools read that file. An index from someone else could point at another file on your machine (`-allow` blocks this too).
+- **Indexes contain your data.** Template text and JSON example values come from the file. Treat `.db` files, exports and backups like the log itself. The folder where the MCP server keeps indexes is created readable only by you (mode 700).
 - **Releases** are built by GitHub Actions from the tagged commit, with checksums and signed build provenance (see [Install](#install)). The workflows pin every action to a commit and get only the permissions they need. CI runs `govulncheck` (known vulnerabilities in Go and the dependencies) and `shellcheck` on every push.
 
 Report a vulnerability privately: see [SECURITY.md](SECURITY.md).

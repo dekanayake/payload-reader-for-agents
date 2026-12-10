@@ -63,6 +63,9 @@ func Open(dbPath string) (*Engine, error) {
 	return e, nil
 }
 
+// Meta returns one metadata value of the index (e.g. "log_path", "format").
+func (e *Engine) Meta(key string) string { return e.meta[key] }
+
 // Close releases the index and the log file.
 func (e *Engine) Close() error {
 	if e.log != nil {
