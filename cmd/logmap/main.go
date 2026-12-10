@@ -91,6 +91,13 @@ func main() {
 	abs := func(p string) string { a, _ := filepath.Abs(p); return a }
 	var err error
 	switch os.Args[1] {
+	case "fix-regex", "regex-todo", "regex-set", "check-regex":
+		if f := indexFormat(abs(*dbPath)); f != "lines" {
+			fmt.Fprintf(os.Stderr, "error: %s works on text-log indexes only; %s is a %q index (records are parsed into fields, so there are no template regexes). Use the schema and field_values tools instead.\n", os.Args[1], *dbPath, f)
+			os.Exit(1)
+		}
+	}
+	switch os.Args[1] {
 	case "index":
 		var st index.Stats
 		if tf, ok := textmsg.Lookup(*format, parseMonth(*baseMonth)); ok {
@@ -221,4 +228,19 @@ func parseMonth(s string) time.Time {
 		os.Exit(2)
 	}
 	return t
+}
+
+// indexFormat reads the index's format ("lines" for text logs; older indexes
+// without the key are text logs too).
+func indexFormat(dbPath string) string {
+	db, err := index.Open(dbPath)
+	if err != nil {
+		return "lines"
+	}
+	defer db.Close()
+	var f string
+	if db.QueryRow("SELECT value FROM meta WHERE key='format'").Scan(&f) != nil || f == "" {
+		return "lines"
+	}
+	return f
 }

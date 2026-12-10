@@ -1,6 +1,6 @@
 ---
 name: fix-log-regex
-description: Repair logmap template regexes that fell back to \S+ ("fallback" templates) by writing precise Go RE2 regexes, verifying each against every log line with `logmap regex-set`, and saving accepted ones to config/regex.json. Use after `logmap index` reports fallback templates, when the user asks to fix, improve or tighten log template regexes, or when `check-regex` shows misses.
+description: Repair logmap template regexes that fell back to \S+ ("fallback" templates) by writing precise Go RE2 regexes, verifying each against every log line with `logmap regex-set`, and saving accepted ones to config/regex.json. Use after `logmap index` reports fallback templates, when the user asks to fix, improve or tighten log template regexes, or when `check-regex` shows misses. Text-log indexes only; for JSON lines, SWIFT MT or Type B indexes it explains how to check parsing problems instead.
 ---
 
 # Fix log template regexes
@@ -8,6 +8,19 @@ description: Repair logmap template regexes that fell back to \S+ ("fallback" te
 `logmap index` gives every Drain template a regex. When a guessed slot type rejects real values, that slot is widened to `\S+` and the template is marked `fallback`. It still matches, but the slot is no longer parsed. Your job is to write a precise regex for each fallback template. The Go code decides whether to accept it: `regex-set` tests it on **every** line of the template and saves it only if all of them match.
 
 Paths below are the defaults. Use the user's own `-db` and `-regex-config` if they named them.
+
+## First: which kind of index is it?
+
+Run `bin/logmap db-info -db <db>` and read `meta format`:
+
+| format | made by | regexes? | what to do |
+|---|---|---|---|
+| `lines` (or no format row) | `index` (default) | yes, one per template | follow **Steps** below |
+| `jsonl` | `index -format jsonl` | no | see **Other formats** |
+| `swift-mt` | `index -format swift-mt` | no | see **Other formats** |
+| `typeb` | `index -format typeb -base-month YYYY-MM` | no | see **Other formats** |
+
+On a non-text index, `regex-todo`, `regex-set`, `check-regex` and `fix-regex` refuse to run with "works on text-log indexes only". That's expected: don't try to work around it.
 
 ## Steps
 
@@ -59,6 +72,26 @@ Paths below are the defaults. Use the user's own `-db` and `-regex-config` if th
   - Word lists (`(?:flush|search)`) are fine only when the slot is clearly a small fixed set, such as a mode or state word.
 - **Don't fall back to `\S+` or `.*`** for a slot you can describe. Leaving a slot loose because the data really varies (e.g. a truncated tail after `<...>`) is fine, but say so in your report.
 
+## Other formats (jsonl, swift-mt, typeb)
+
+These indexes parse each record into named fields (JSON paths such as `repo.name`; SWIFT tags such as `:32A:amount`; Type B elements such as `DL.code`), so there are no regexes to repair. The equivalent of a "fallback" is a record the parser could not read properly. Find them like this:
+
+1. **List the shapes:** `bin/logmap tool -db <db> list_templates '{"sort":"count","limit":200}'`. Look for:
+   - `(unparseable)`: lines that are not valid JSON, or messages with no fields
+   - `msgtype=(no block 2)` (SWIFT): the message has no application header
+   - `msgtype=(none)` (Type B): no message identifier line
+   - `+flight.malformed` (Type B): the flight line did not match `XX1234/DD.REG.STN`
+   - small shapes whose `vs main` part shows a missing field that is usually present
+2. **Look at examples:** `bin/logmap tool -db <db> get_samples '{"id":N,"n":5}'`. For the original text, use `get_context`.
+3. **Decide which kind of problem it is**, and tell the user which:
+   - **The data is wrong** (truncated message, missing tag, invalid JSON). Report it with counts from `field_values`, for example `{"path":":59:","where":["msgtype=MT103"]}` gives "field missing in N". Don't change any code.
+   - **The parser is wrong** (a valid layout that logmap doesn't know). Change the parser:
+     - SWIFT and Type B: `internal/textmsg/textmsg.go`, `swiftMT.Parse` or `typeB.Parse`; for a new message format, add a `Format` and register it in `Lookup`.
+     - JSON: `internal/jsonshape/jsonshape.go`.
+
+     Then rebuild, re-index, and confirm the shape is gone or smaller.
+4. **Shapes too coarse or too fine?** Re-index with `-json-sim`: higher splits more, default 0.8. Records missing a field that 99% of their shape has (once the shape has 50 records) are split out automatically.
+
 ## Never
 
 - Edit `config/regex.json` by hand to mark an entry `claude` or `manual`. Only `regex-set` writes those, because it verifies first.
@@ -70,3 +103,5 @@ Paths below are the defaults. Use the user's own `-db` and `-regex-config` if th
 - `config/regex.json`: one entry per template, keyed by template text. `source` is `inferred`, `fallback`, `claude` or `manual`. On the next `logmap index`, `claude` and `manual` entries are reused as long as they still match every line.
 - `internal/regexfix/session.go`: `regex-todo` and `regex-set`.
 - `internal/regexcfg/regexcfg.go`: the config file and the every-line check.
+- `internal/textmsg/textmsg.go`: SWIFT MT and Type B message splitting and parsing.
+- `internal/jsonshape/jsonshape.go`: JSON flattening, kind-field detection, shape grouping.

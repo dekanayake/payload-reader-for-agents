@@ -8,6 +8,15 @@ Sending a large log to an LLM is expensive and often impossible. A 25 MB log is 
 
 On a real 25 MB supercomputer log with 19 known failure types, an agent using these tools found **17/19 with 125K tokens**. Sending the whole log in chunks found **6/19 with 16.5M tokens**. See [Results](#results).
 
+**Supported inputs** (`index -format …`):
+
+| format | input | grouped by | values read with |
+|---|---|---|---|
+| `lines` (default) | text logs, one event per line | Drain templates | a typed regex per template |
+| `jsonl` | JSON lines (one object per line) | kind fields + field set ("shapes") | JSON paths, e.g. `repo.name` |
+| `swift-mt` | SWIFT FIN MT messages (multi-line, `{1:…}{2:…}{4:` … `-}`) | message type + tags present | tags, e.g. `:32A:amount` |
+| `typeb` | airline IATA Type B teletype (MVT, LDM, CPM, DIV, …) | message type + elements present | elements, e.g. `DL.code` |
+
 ---
 
 ## Contents
@@ -17,6 +26,7 @@ On a real 25 MB supercomputer log with 19 known failure types, an agent using th
 - [JSON files (JSON lines)](#json-files-json-lines)
 - [Multi-line text messages (SWIFT MT, airline Type B)](#multi-line-text-messages-swift-mt-airline-type-b)
 - [Use it from Claude Code](#use-it-from-claude-code)
+- [Scaling to very large files](#scaling-to-very-large-files)
 - [Commands](#commands)
 - [Agent tools](#agent-tools)
 - [Template regexes and the config file](#template-regexes-and-the-config-file)
@@ -33,7 +43,7 @@ On a real 25 MB supercomputer log with 19 known failure types, an agent using th
 You need Go 1.26 or newer. An older Go will download the right version automatically.
 
 ```bash
-git clone https://github.com/OWNER/log-analyzer-for-agents.git
+git clone https://github.com/dekanayake/log-analyzer-for-agents.git
 cd log-analyzer-for-agents
 go build -o bin/logmap ./cmd/logmap
 bin/logmap            # prints usage
@@ -90,7 +100,7 @@ bin/logmap tool -db data/gharchive/gh.db get_samples  '{"id":29,"n":2,"fields":[
 bin/logmap tool -db data/gharchive/gh.db extract      '{"id":29,"fields":["repo.name","payload.ref"],"n":5}'
 ```
 
-JSON-only tools: **`schema`** (a shape's paths with type, % present and an example) and **`field_values`** (top values of one path, in one shape or across all records; exact up to 50,000 records, sampled beyond). `get_samples` and `get_context` show compact `path=value` pairs. `extract` takes field paths. Regexes (`template_regex`, `check-regex`, `fix-regex`) apply to text logs only.
+JSON-only tools: **`schema`** (a shape's paths with type, % present and an example) and **`field_values`** (top values of one path, in one shape or across all records; exact up to 300,000 records, sampled beyond; `where` filters by field). `get_samples` and `get_context` show compact `path=value` pairs. `extract` takes field paths. Regexes (`template_regex`, `check-regex`, `fix-regex`) apply to text logs only.
 
 ## Multi-line text messages (SWIFT MT, airline Type B)
 
@@ -144,20 +154,36 @@ Then ask in a Claude Code session, for example: *"Use the logmap tools to find t
 
 Any MCP client works. The server is `bin/logmap mcp -db FILE` over stdio.
 
+## Scaling to very large files
+
+Measured on a 12-core laptop (Apple SSD, 17 GB RAM):
+
+| test | data | time | speed |
+|---|---|---|---|
+| `logmap index` today (one core: Drain + regex check + SQLite row per line) | BGL 743 MB, 4,747,963 lines | 90 s | 8.3 MB/s |
+| one `rg` pass with all 359 template regexes, 14 files in parallel | 10.4 GB (14 × BGL), 66,471,482 lines | 6.4 s | **1.6 GB/s** (~190 MB/s per core), 100% of lines matched |
+
+The second row is the plan for large files. Learn templates from a random sample. Match every line against those known templates with a fast multi-pattern scan in parallel, storing only counts and offsets. Run full Drain only on the lines no template matches (about 1% with a 1% sample). Sampling alone isn't enough: in BGL, a 10% sample still missed a real failure that appears on 1 line.
+
+At 1.6 GB/s, 1 TB takes about 10 minutes. 5 minutes needs about 3.3 GB/s: roughly 18–24 cores and storage that sustains that read speed. These figures are a best case: the 10.4 GB fit in RAM (so the disk was barely tested), the content repeated, `rg` only counted matches, and there were no leftovers. The parallel scanner is not built into logmap yet.
+
 ## Commands
 
 | command | what it does |
 |---|---|
 | `index -log FILE -db FILE [-regex-config config/regex.json] [-sim 0.8] [-depth 4] [-max-children 100]` | Build the index: Drain templates, per-line positions, scores, regexes. Overwrites `-db`. |
+| `index -format jsonl\|swift-mt\|typeb -log FILE -db FILE [-json-sim 0.8] [-base-month YYYY-MM]` | Build a field-based index (shapes instead of templates, no regexes). `-base-month` is for Type B, whose timestamps have no month. |
 | `tool -db FILE NAME '{json}'` | Run one agent tool from the shell. |
 | `mcp -db FILE` | MCP server on stdio, for Claude Code or other MCP clients. |
-| `check-regex -db FILE` | Test every line against its template's regex and report misses. |
+| `check-regex -db FILE` | Test every line against its template's regex and report misses. Text-log indexes only, like the next three; on other formats they refuse. |
 | `regex-todo -db FILE [-id N]` | Show fallback templates with sample lines and the lines their regex rejected. |
 | `regex-set -db FILE -id N -regex RE [-source claude\|manual]` | Test a regex on every line of template N; save it only if all of them match. |
 | `fix-regex -db FILE [-fix-model claude-opus-5-5] [-id N] [-max 20]` | Ask Claude (headless `claude -p`) for better regexes for fallback templates. |
 | `db-info / db-backup / db-restore / db-export / db-reset` | See [Database](#database-info-backup-restore-export-reset). |
-| `bench-agent -db FILE -model M -out DIR` | Benchmark: Claude investigates through the tools. |
-| `bench-baseline -log FILE -model M -out DIR [-chunk-bytes 160000] [-parallel 8]` | Benchmark: send the whole log in chunks, then merge. |
+| `bench-agent -db FILE -model M -out DIR [-task FILE]` | Benchmark: Claude investigates through the tools. `-task` replaces the default question. |
+| `bench-baseline -log FILE -model M -out DIR [-chunk-bytes 160000] [-parallel 8] [-task FILE]` | Benchmark: send the whole log in chunks, then merge. |
+
+`bin/gensynth -format swift-mt\|typeb -out FILE -truth KEY.json [-mb 25] [-seed 42]` writes synthetic test files with planted problems (build it with `go build -o bin/gensynth ./cmd/gensynth`).
 
 **Drain settings:** `-sim` is how similar two lines must be to share a template (0–1; higher means more, smaller templates). `-depth` is how many leading tokens route lines through the tree (depth − 2). `-max-children` caps the branches per tree node.
 
@@ -169,13 +195,15 @@ Each tool returns short plain text (cheaper than JSON), capped at about 12K char
 |---|---|
 | `overview` | Size and time range, plus the **whole template map** when there are ≤ 300 templates (otherwise the top 10). |
 | `list_templates` | Templates sorted by `score` (severity words + rarity + burstiness + late first appearance), `count`, `rare` or `first_seen`; `contains=` filters by text. |
-| `get_samples` | Real lines of one template, spread evenly over time or within a time range. |
+| `get_samples` | Real lines of one template, spread evenly over time or within a time range. Field-based indexes show compact `path=value` pairs (`fields=` picks them). |
 | `get_context` | The lines around one occurrence, each tagged with its template. |
-| `param_values` | For each `<*>` slot, the most common values (which nodes, codes, files). |
+| `param_values` | For each `<*>` slot, the most common values (which nodes, codes, files). Text logs only. |
 | `timeline` | Counts over time for up to 8 templates. |
 | `co_occurring` | Templates that appear near a template's occurrences, as candidate causes and effects. |
-| `template_regex` | A template's regex, its slot types, match rate and one parsed example. |
-| `extract` | Apply a template's regex and return the chosen fields as a table. |
+| `template_regex` | A template's regex, its slot types, match rate and one parsed example. Text logs only. |
+| `extract` | A table of chosen fields: regex slots (`s0`, `s1`…) for text logs, field paths for the other formats. |
+| `schema` | Field-based indexes: a shape's fields with type, % of records that have it, and an example. |
+| `field_values` | Field-based indexes: exact top values of one field, in one shape or all records, with `where` filters (`path=value`, `path~text`, `path`, `!path`). Also reports how many records lack the field and how many values repeat. |
 | `grep` | Regex search over the raw log, optionally within a time range. The fallback for things templates don't capture. |
 
 Lines are fetched by byte offset (where each line starts in the file), which is stored at index time. Only `grep` reads the whole file.
@@ -219,6 +247,8 @@ You have three options, and all of them save through the same every-line check.
 bin/logmap fix-regex -db data/bgl_25mb.db
 
 # B. Interactive: in Claude Code, run the bundled skill (.claude/skills/fix-log-regex/SKILL.md)
+#    On a jsonl / swift-mt / typeb index the skill instead walks through parsing problems
+#    ((unparseable), (no block 2), flight.malformed, missing fields) and where to fix the parser.
 /fix-log-regex
 
 # C. By hand.
@@ -367,13 +397,15 @@ log file ──► mask (tokens with digits, long hex → <*>) ──► Drain t
 
 ## Limitations
 
-- One record per line. Only *indented* continuation lines are joined to the line above. Other multi-line formats need a pre-processing step.
+- Text logs (`lines`) are one record per line; only *indented* continuation lines are joined to the line above. SWIFT MT and Type B have their own message splitters; other multi-line formats need a new `Format` in `internal/textmsg` or a pre-processing step.
 - Lines are cut at 64 tokens before grouping, so detail past that point isn't parsed into slots.
-- JSON shapes merge records whose field sets overlap by ≥ 0.8, so a small structural difference (such as an empty array instead of a full one) can hide inside a large shape. Raise `-json-sim` to split more finely.
+- Field-based shapes merge records whose field sets overlap by ≥ 0.8. Missing a field that 99% of a shape has splits a record out, but only once the shape has 50 records, so a few early outliers can hide in a big shape. `field_values` with `where` / `!path` gives exact counts. Raise `-json-sim` to split more finely.
 - JSON support is for JSON lines (one object per line). A single big JSON array or pretty-printed JSON needs converting first, e.g. `jq -c '.[]' file.json > file.jsonl`.
 - Drain needs tuning per log family. `-sim 0.8` worked here; lower values merge unrelated short messages.
 - Regex slot types are inferred from samples. Rare variants cause `fallback` templates, which you repair with the options above.
-- The benchmarks are single runs on one dataset.
+- The benchmarks are single runs; LLM answers vary between runs. The graders are pattern-based and only spot-checked by hand.
+- The SWIFT and Type B files are synthetic, generated by `cmd/gensynth` with problems planted by the same author as the tool. Real traffic will be messier.
+- The indexer runs on one core (about 8.3 MB/s); see [Scaling](#scaling-to-very-large-files).
 
 ## Data
 
