@@ -44,8 +44,8 @@ On a real 25 MB supercomputer log with 19 known failure types, an agent using th
 You need Go 1.26 or newer. An older Go will download the right version automatically.
 
 ```bash
-git clone https://github.com/dekanayake/datamap-for-agents.git
-cd datamap-for-agents
+git clone https://github.com/dekanayake/payload-reader-for-agents.git
+cd payload-reader-for-agents
 go build -o bin/datamap ./cmd/datamap
 bin/datamap            # prints usage
 ```
