@@ -1,12 +1,28 @@
-# datamap: give AI agents a map of a huge log instead of the log
+# payload-reader-for-agents
 
-Sending a large log to an LLM is expensive and often impossible. A 25 MB log is about **16.5 million tokens**, far more than any context window. `datamap` reads the log once, with no AI, and builds a small index:
+**Let AI agents read huge logs, JSON files and message payloads (SWIFT MT, airline Type B) without reading the whole file.**
+
+A 25 MB log is about **16.5 million tokens**, far more than any model's context window. `datamap`, the command in this repo, reads the file once, without AI, and builds a small map of every kind of record in it. The agent reads the map, then asks for only the records it needs.
+
+## Why use it
+
+- **About 130× fewer tokens.** On a real 25 MB supercomputer log with 19 known failure types, an agent with these tools found **17 of 19 using 125K tokens** (Opus 5.5, $0.30). Sending the whole log in chunks found **6 of 19 using 16.5M tokens** (Haiku 5.5, $4.79). The two runs used different models, so compare the token counts rather than the prices. See [Results](#results).
+- **Rare events aren't lost.** Every distinct kind of message is its own row in the map, even if it appears once. When the whole log was summarized in chunks, the rare failures were dropped when the summaries were merged.
+- **Exact numbers, not estimates.** Counts come from the index, not from the model reading text: `field_values` counts are exact for up to 300,000 records. With these tools, Opus 5.5 scored 29/29 on GitHub event counts and 22/22 on planted SWIFT problems.
+- **One tool, four input types.** Text logs, JSON lines, SWIFT MT and IATA Type B, with the same tools for all of them. Odd records (malformed JSON, truncated messages, missing fields) show up as their own small groups.
+- **Works with any agent.** The tools are served over MCP (the standard way to connect tools to AI agents) and from the command line. The repair skill uses the open `SKILL.md` format, and `AGENTS.md` tells coding agents how to work in the repo.
+- **Fast, local and repeatable.** Building the index uses no AI and no network: the 25 MB test log takes under 3 seconds, and the same file always gives the same map. Only the records the agent asks for are sent to the model.
+- **Checked.** Each text-log pattern is tested against every line it covers. Integration tests cover all four input types, the MCP server and the database commands.
+
+## What it builds
+
+`datamap` builds a small index in three parts:
 
 1. **Templates.** Every line is grouped by its "shape" with the [Drain](https://jiemingzhu.github.io/pub/pjhe_icws2017.pdf) algorithm. Changing values (numbers, IDs, IPs, timestamps) become `<*>`. 145,958 lines become **162 templates** in about 2 seconds.
 2. **Regexes.** Each template also gets a typed regex (`int`, `ip:port`, `datetime`, `enum`, node-ID shape, …) that pulls the values out as named fields. It is checked against every line, and the result is kept in an editable config file.
-3. **Tools.** An MCP server (the standard way to plug tools into Claude) lets an agent read the template map first, then fetch only the lines it needs, by template ID, time range, field value or regex.
+3. **Tools.** An MCP server lets an agent read the template map first, then fetch only the lines it needs, by template ID, time range, field value or regex.
 
-On a real 25 MB supercomputer log with 19 known failure types, an agent using these tools found **17/19 with 125K tokens**. Sending the whole log in chunks found **6/19 with 16.5M tokens**. See [Results](#results).
+JSON lines, SWIFT MT and Type B are grouped by their fields instead of by words (see the table).
 
 **Supported inputs** (`index -format …`):
 
@@ -25,7 +41,7 @@ On a real 25 MB supercomputer log with 19 known failure types, an agent using th
 - [Quick start](#quick-start)
 - [JSON files (JSON lines)](#json-files-json-lines)
 - [Multi-line text messages (SWIFT MT, airline Type B)](#multi-line-text-messages-swift-mt-airline-type-b)
-- [Use it from Claude Code](#use-it-from-claude-code)
+- [Use it from an AI agent](#use-it-from-an-ai-agent)
 - [Scaling to very large files](#scaling-to-very-large-files)
 - [Commands](#commands)
 - [Agent tools](#agent-tools)
@@ -143,17 +159,19 @@ bin/gensynth -format typeb    -out data/synth/typeb_25mb.txt -truth data/synth/t
 | SWIFT | 17 MT103 without `:59:` beneficiary · 23 amounts with `.` instead of `,` · 12 reused `:20:` references · 40 MT199 cancellation requests from one bank in 10 minutes · 9 messages without the `{5:}` trailer · 31 MT202 COV without UETR `{121:}` · 5 messages without block 2 |
 | Type B | 37 diversions (DIV) · 14 malformed flight lines · 21 departures without EA · 6 unknown message id `MV7` · 60 FRA departures delayed with code 75 (de-icing) in 3 hours |
 
-## Use it from Claude Code
+## Use it from an AI agent
 
-Register the MCP server, using absolute paths:
+Any MCP client works. The server is `bin/datamap mcp -db FILE` over stdio; use absolute paths. For example, in Claude Code:
 
 ```bash
 claude mcp add datamap -- "$PWD/bin/datamap" mcp -db "$PWD/data/bgl_25mb.db"
 ```
 
-Then ask in a Claude Code session, for example: *"Use the datamap tools to find the significant problems in this log: what failed, where, when, how often, and the likely root cause."*
+Then ask, for example: *"Use the datamap tools to find the significant problems in this log: what failed, where, when, how often, and the likely root cause."*
 
-Any MCP client works. The server is `bin/datamap mcp -db FILE` over stdio.
+Agents without MCP can call the same tools from the shell: `bin/datamap tool -db FILE NAME '{"json":"args"}'`.
+
+**Skill and agent instructions.** The repair skill is at `.agents/skills/fix-parsing/SKILL.md`, in the open `SKILL.md` format. `.claude/skills/fix-parsing` is a symlink to it, so Claude Code finds it too. If your agent looks for skills somewhere else (for example `.github/skills/`), link or copy the folder there. `AGENTS.md` has build, test and usage notes for coding agents; `CLAUDE.md` imports it.
 
 ## Scaling to very large files
 
@@ -178,7 +196,7 @@ At 1.6 GB/s, 1 TB takes about 10 minutes. 5 minutes needs about 3.3 GB/s: roughl
 | `mcp -db FILE` | MCP server on stdio, for Claude Code or other MCP clients. |
 | `check-regex -db FILE` | Test every line against its template's regex and report misses. Text-log indexes only, like the next three; on other formats they refuse. |
 | `regex-todo -db FILE [-id N]` | Show fallback templates with sample lines and the lines their regex rejected. |
-| `regex-set -db FILE -id N -regex RE [-source claude\|manual]` | Test a regex on every line of template N; save it only if all of them match. |
+| `regex-set -db FILE -id N -regex RE [-source agent\|claude\|manual]` | Test a regex on every line of template N; save it only if all of them match. |
 | `fix-regex -db FILE [-fix-model claude-opus-5-5] [-id N] [-max 20]` | Ask Claude (headless `claude -p`) for better regexes for fallback templates. |
 | `db-info / db-backup / db-restore / db-export / db-reset` | See [Database](#database-info-backup-restore-export-reset). |
 | `bench-agent -db FILE -model M -out DIR [-task FILE]` | Benchmark: Claude investigates through the tools. `-task` replaces the default question. |
@@ -234,7 +252,8 @@ All regexes are written to **`config/regex.json`**, one entry per template text:
 |---|---|---|
 | `inferred` | Generated automatically and matched every line. | Regenerated. |
 | `fallback` | Some slots widened to `\S+`. | Regenerated. Fix with the options below. |
-| `claude` | Written by Claude, then verified on every line. | **Reused** if it still matches every line. |
+| `agent` | Written by an AI agent through `regex-set` (the default source), then verified on every line. | **Reused** if it still matches every line. |
+| `claude` | Written by Claude through `fix-regex`, then verified on every line. | **Reused** if it still matches every line. |
 | `manual` | Written by a person (via `regex-set -source manual`). | **Reused** if it still matches every line. |
 
 Entries are keyed by template text, not ID, so a fix carries over to future logs with the same message shapes.
@@ -244,13 +263,13 @@ Entries are keyed by template text, not ID, so a fix carries over to future logs
 You have three options, and all of them save through the same every-line check.
 
 ```bash
-# A. Automatic: Claude writes them (headless), Go verifies, retries up to 3 times.
+# A. Automatic: Claude writes them (headless, needs the Claude Code CLI), Go verifies, retries up to 3 times.
 bin/datamap fix-regex -db data/bgl_25mb.db
 
-# B. Interactive: in Claude Code, run the bundled skill (.claude/skills/fix-log-regex/SKILL.md)
+# B. Interactive: any agent follows the skill .agents/skills/fix-parsing/SKILL.md
+#    (in Claude Code: /fix-parsing). Its regexes are saved with source "agent".
 #    On a jsonl / swift-mt / typeb index the skill instead walks through parsing problems
 #    ((unparseable), (no block 2), flight.malformed, missing fields) and where to fix the parser.
-/fix-log-regex
 
 # C. By hand.
 bin/datamap regex-todo -db data/bgl_25mb.db                 # what needs fixing, with example lines

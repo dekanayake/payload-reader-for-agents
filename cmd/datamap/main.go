@@ -26,7 +26,7 @@ const usage = `usage:
   datamap fix-regex -db FILE [-regex-config config/regex.json] [-fix-model claude-opus-5-5] [-id N] [-max 20]
   datamap tool  -db FILE NAME ['{"json":"args"}']      run one tool and print its output
   datamap regex-todo -db FILE [-id N]                   fallback templates + lines, for writing a regex
-  datamap regex-set  -db FILE -id N -regex RE [-source claude|manual]   verify on every line, save if all match
+  datamap regex-set  -db FILE -id N -regex RE [-source agent|claude|manual]   verify on every line, save if all match
   datamap db-info    -db FILE                           size, row counts, metadata
   datamap db-backup  -db FILE [-out backups]            snapshot index + regex config (timestamped)
   datamap db-restore -db FILE -from BACKUP.db [-from-config regex-STAMP.json]
@@ -59,7 +59,7 @@ func main() {
 	withRecords := fs.Bool("records", false, "db-export: also export records.csv (one row per log line)")
 	yes := fs.Bool("yes", false, "db-reset: confirm deletion")
 	setRegex := fs.String("regex", "", "regex-set: the proposed regex")
-	setSource := fs.String("source", "claude", "regex-set: claude or manual")
+	setSource := fs.String("source", "agent", "regex-set: agent (any AI agent), claude or manual")
 	setModel := fs.String("model-note", "", "regex-set: model name to record")
 	fixModel := fs.String("fix-model", "claude-opus-5-5", "model for fix-regex")
 	onlyID := fs.Int("id", 0, "fix-regex: only this template id")

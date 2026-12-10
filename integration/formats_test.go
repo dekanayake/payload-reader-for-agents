@@ -2,6 +2,9 @@ package integration
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -298,4 +301,35 @@ func TestTypeB(t *testing.T) {
 		}
 		contains(t, al, "field missing in 1")
 	})
+}
+
+// regex-set: an agent's verified regex is saved with source "agent" and kept
+// by the next index run; an unknown source is refused.
+func TestRegexSetByAgent(t *testing.T) {
+	skipShort(t)
+	ix, _ := index(t, "lines", "plain.log", plainLog())
+	timeout := one(t, ix.templates(t), "Connection timed out to <*>")
+	cur := regexp.MustCompile(`(?m)^regex: (.*)$`).FindStringSubmatch(ix.tool(t, "template_regex", fmt.Sprintf(`{"id":%d}`, timeout.id)))
+	if cur == nil {
+		t.Fatal("no regex line in template_regex output")
+	}
+	tighter := strings.Replace(cur[1], `(?P<s2>[A-Za-z_]+-\d+)`, `(?P<s2>node-\d+)`, 1)
+	if tighter == cur[1] {
+		t.Fatalf("slot s2 pattern changed; update the test: %s", cur[1])
+	}
+	cfg := filepath.Join(ix.dir, "regex.json")
+	id := fmt.Sprint(timeout.id)
+
+	out, err := run(ix.dir, "regex-set", "-db", ix.db, "-regex-config", cfg, "-id", id, "-source", "robot", "-regex", tighter)
+	if err == nil || !strings.Contains(out, `-source "robot"`) {
+		t.Errorf("unknown source should be refused, got err=%v:\n%s", err, out)
+	}
+	contains(t, mustRun(t, ix.dir, "regex-set", "-db", ix.db, "-regex-config", cfg, "-id", id, "-regex", tighter),
+		"ACCEPTED", "matched all 40 lines", "source=agent")
+
+	// Re-index: the agent's regex is reused, not regenerated.
+	contains(t, mustRun(t, ix.dir, "index", "-log", ix.log, "-db", ix.db, "-regex-config", cfg), "1 from config")
+	contains(t, ix.tool(t, "template_regex", fmt.Sprintf(`{"id":%d}`, timeout.id)), `(?P<s2>node-\d+)`)
+	b, _ := os.ReadFile(cfg)
+	contains(t, string(b), `"source": "agent"`)
 }

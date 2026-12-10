@@ -1,9 +1,11 @@
 ---
-name: fix-log-regex
-description: Repair datamap template regexes that fell back to \S+ ("fallback" templates) by writing precise Go RE2 regexes, verifying each against every log line with `datamap regex-set`, and saving accepted ones to config/regex.json. Use after `datamap index` reports fallback templates, when the user asks to fix, improve or tighten log template regexes, or when `check-regex` shows misses. Text-log indexes only; for JSON lines, SWIFT MT or Type B indexes it explains how to check parsing problems instead.
+name: fix-parsing
+description: Fix how datamap parses a file. For text logs, repair template regexes that fell back to \S+ ("fallback" templates) by writing precise Go RE2 regexes, verifying each against every line with `datamap regex-set`, and saving accepted ones to config/regex.json. For JSON lines, SWIFT MT and Type B indexes, find records the parser could not read and decide whether the data or the parser is wrong. Use after `datamap index` reports fallback templates or unparseable records, when the user asks to fix, improve or tighten parsing or template regexes, or when `check-regex` shows misses.
 ---
 
-# Fix log template regexes
+# Fix parsing: template regexes and unreadable records
+
+Works with any coding agent that can run shell commands. It only uses the `datamap` command line.
 
 `datamap index` gives every Drain template a regex. When a guessed slot type rejects real values, that slot is widened to `\S+` and the template is marked `fallback`. It still matches, but the slot is no longer parsed. Your job is to write a precise regex for each fallback template. The Go code decides whether to accept it: `regex-set` tests it on **every** line of the template and saves it only if all of them match.
 
@@ -46,9 +48,10 @@ On a non-text index, `regex-todo`, `regex-set`, `check-regex` and `fix-regex` re
 
 4. **Submit each regex.**
    ```
-   bin/datamap regex-set -db data/bgl_25mb.db -id N -source claude -model-note "<your model id>" -regex '<regex>'
+   bin/datamap regex-set -db data/bgl_25mb.db -id N -model-note "<your model id>" -regex '<regex>'
    ```
    - Put the regex in **single quotes**. If it contains a single quote, write it as `'\''`.
+   - The source is recorded as `agent` (the default). Use `-source manual` only when the user wrote the regex.
    - `ACCEPTED` means it is saved to `config/regex.json` and the index.
    - `REJECTED` lists the lines that did not match. Fix the regex and resubmit. Give up on a template after 3 rejections; it keeps its working `\S+` fallback.
 
@@ -94,13 +97,13 @@ These indexes parse each record into named fields (JSON paths such as `repo.name
 
 ## Never
 
-- Edit `config/regex.json` by hand to mark an entry `claude` or `manual`. Only `regex-set` writes those, because it verifies first.
+- Edit `config/regex.json` by hand to mark an entry `agent`, `claude` or `manual`. Only `regex-set` and `fix-regex` write those, because they verify first.
 - Save a regex that `regex-set` rejected, or change the template text.
-- Run `datamap fix-regex` as part of this skill. That is the headless version that calls `claude -p` itself. This skill is the interactive alternative.
+- Run `datamap fix-regex` as part of this skill. That is a separate, unattended repair that calls the Claude Code CLI itself. This skill is the interactive version, for whichever agent is running it.
 
 ## Files
 
-- `config/regex.json`: one entry per template, keyed by template text. `source` is `inferred`, `fallback`, `claude` or `manual`. On the next `datamap index`, `claude` and `manual` entries are reused as long as they still match every line.
+- `config/regex.json`: one entry per template, keyed by template text. `source` is `inferred`, `fallback`, `agent`, `claude` or `manual`. On the next `datamap index`, `agent`, `claude` and `manual` entries are reused as long as they still match every line.
 - `internal/regexfix/session.go`: `regex-todo` and `regex-set`.
 - `internal/regexcfg/regexcfg.go`: the config file and the every-line check.
 - `internal/textmsg/textmsg.go`: SWIFT MT and Type B message splitting and parsing.

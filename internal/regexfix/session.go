@@ -104,6 +104,9 @@ func Todo(dbPath, cfgPath string, onlyID int) (string, error) {
 // Set verifies regex against every line of template id and, if all match and
 // the named groups are unchanged, saves it to the config and the index.
 func Set(dbPath, cfgPath string, id int, regex, source, model string) (string, error) {
+	if !regexcfg.IsPinnedSource(source) {
+		return "", fmt.Errorf("-source %q: use agent (any AI agent), claude or manual", source)
+	}
 	e, err := open(dbPath, cfgPath)
 	if err != nil {
 		return "", err

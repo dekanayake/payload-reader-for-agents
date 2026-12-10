@@ -18,10 +18,11 @@ import (
 	"time"
 )
 
-// Sources, in priority order: manual and claude entries are used as-is on
-// the next index run; inferred and fallback entries are regenerated.
+// Sources, in priority order: manual, agent and claude entries are used
+// as-is on the next index run; inferred and fallback entries are regenerated.
 const (
 	SourceManual   = "manual"   // written or edited by a person
+	SourceAgent    = "agent"    // written by any AI agent via regex-set, verified on every line
 	SourceClaude   = "claude"   // written by Claude via fix-regex, verified on every line
 	SourceInferred = "inferred" // generated from sample values, matched every line
 	SourceFallback = "fallback" // some slots widened to \S+ because the inferred type rejected real values
@@ -77,7 +78,13 @@ func (c *Config) Get(tmpl string) *Entry { return c.byTmpl[tmpl] }
 
 // Pinned reports whether an entry should be used instead of re-inferring.
 func (e *Entry) Pinned() bool {
-	return e != nil && (e.Source == SourceManual || e.Source == SourceClaude)
+	return e != nil && IsPinnedSource(e.Source)
+}
+
+// IsPinnedSource reports whether a source is one a person or agent wrote,
+// which regex-set may save and the next index run keeps.
+func IsPinnedSource(s string) bool {
+	return s == SourceManual || s == SourceAgent || s == SourceClaude
 }
 
 // Put adds or replaces an entry and stamps it.
