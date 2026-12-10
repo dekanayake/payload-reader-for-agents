@@ -33,6 +33,7 @@ On a real 25 MB supercomputer log with 19 known failure types, an agent using th
 - [Database: info, backup, restore, export, reset](#database-info-backup-restore-export-reset)
 - [Benchmark](#benchmark)
 - [Results](#results)
+- [Tests](#tests)
 - [How it works](#how-it-works)
 - [Limitations](#limitations)
 
@@ -378,6 +379,26 @@ Opus found every planted SWIFT problem with exact counts. On Type B it found 18 
 - The whole-log chunk notes, before merging, contained 17/19. The merge step lost the rare ones. The template map avoids that, because every rare message is already its own row.
 - Each setup ran once. The tool design was changed (v1 → v3) after looking at which alerts were missed, so the v3 scores are somewhat optimistic.
 
+## Tests
+
+```bash
+go test ./...                 # everything, including integration tests (~3 s)
+go test -short ./...          # skip integration tests
+go test ./integration/ -v     # integration tests, one line per check
+```
+
+`integration/` builds the real `datamap` binary, writes one small file per input type with known counts, indexes it and checks the answers through the CLI and through the MCP server over stdio:
+
+| Fixture | Format | What it checks |
+|---|---|---|
+| plain text log | `lines` | template counts, score/rare ranking, `param_values`, stack traces kept in one record, `get_context`, `timeline`, `co_occurring`, regex + `extract` + `grep` agree, `check-regex` 100% |
+| text log with JSON payloads | `lines` | compact JSON as one slot, pretty-printed JSON kept in one record, key-order splitting (known limitation), every record matches its regex |
+| JSON lines | `jsonl` | shapes per kind field, odd shape flagged, malformed lines kept, exact `field_values` with `where`, nested and array paths in `schema`, `extract` by path |
+| SWIFT MT | `swift-mt` | shapes per message type, `:32A:` split into date/currency/amount, missing `:59:` found with `!path`, multi-line tag values |
+| Type B | `typeb` | MVT/LDM/DIV shapes, truncated message flagged, `field_values` on `SI` and airline |
+
+Every fixture also runs through `db-info`, `db-export`, backup/reset/restore, re-indexing (same result twice) and the MCP server (all 12 tools listed, answers match the CLI). Fixtures are generated in `integration/fixtures_test.go` without randomness, so each expected number can be read off the generator.
+
 ## How it works
 
 ```
@@ -397,7 +418,8 @@ log file ──► mask (tokens with digits, long hex → <*>) ──► Drain t
 
 ## Limitations
 
-- Text logs (`lines`) are one record per line; only *indented* continuation lines are joined to the line above. SWIFT MT and Type B have their own message splitters; other multi-line formats need a new `Format` in `internal/textmsg` or a pre-processing step.
+- Text logs (`lines`) are one record per line; only *indented* continuation lines, and lines made only of closing brackets (the `}` that ends a pretty-printed JSON payload), are joined to the line above.
+- In text logs, a JSON payload written with spaces (`{"a": 1, "b": 2}`) is split into tokens, so the same event with its keys in a different order becomes a different template. Counts still add up across them. Compact JSON (`{"a":1}`) is one token. When the whole line is JSON, use `-format jsonl`. SWIFT MT and Type B have their own message splitters; other multi-line formats need a new `Format` in `internal/textmsg` or a pre-processing step.
 - Lines are cut at 64 tokens before grouping, so detail past that point isn't parsed into slots.
 - Field-based shapes merge records whose field sets overlap by ≥ 0.8. Missing a field that 99% of a shape has splits a record out, but only once the shape has 50 records, so a few early outliers can hide in a big shape. `field_values` with `where` / `!path` gives exact counts. Raise `-json-sim` to split more finely.
 - JSON support is for JSON lines (one object per line). A single big JSON array or pretty-printed JSON needs converting first, e.g. `jq -c '.[]' file.json > file.jsonl`.

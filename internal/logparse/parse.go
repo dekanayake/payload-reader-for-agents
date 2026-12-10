@@ -77,10 +77,28 @@ func Timestamp(line string) int64 {
 	return 0
 }
 
-// IsContinuation reports whether a line belongs to the previous record
-// (indented stack-trace lines and similar).
+// IsContinuation reports whether a line belongs to the previous record:
+// indented lines (stack traces, pretty-printed JSON bodies) and lines made only
+// of closing brackets, such as the unindented "}" that ends a pretty-printed
+// JSON payload.
 func IsContinuation(line string) bool {
-	return len(line) > 0 && (line[0] == ' ' || line[0] == '\t')
+	if len(line) == 0 {
+		return false
+	}
+	if line[0] == ' ' || line[0] == '\t' {
+		return true
+	}
+	closer := false
+	for i := 0; i < len(line); i++ {
+		switch line[i] {
+		case '}', ']', ')':
+			closer = true
+		case ',', ';', '\r':
+		default:
+			return false
+		}
+	}
+	return closer
 }
 
 // FormatTS renders a unix time compactly in UTC.
